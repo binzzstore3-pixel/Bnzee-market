@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><link rel="stylesheet" href="/assets/css/shop.css"><link rel="stylesheet" href="/assets/css/cart.css"><link rel="stylesheet" href="/assets/css/seller.css"><title>Pengaturan | Admin BNZEE MARKET</title></head>
+<body><div id="app-header"></div>
+<main class="w"><div id="anav"></div>
+<section class="grp" style="max-width:620px;margin:12px 0"><h3>Pengaturan website</h3>
+<form class="fm" id="sf" novalidate>
+ <label>Judul besar di beranda<input id="hero_title" maxlength="80"></label>
+ <label>Kalimat di bawah judul beranda<input id="hero_text" maxlength="160"></label>
+ <label>Email kontak<input id="contact_email" type="email" maxlength="80" autocomplete="off"></label>
+ <label>Nomor WhatsApp<input id="contact_whatsapp" type="tel" maxlength="20" placeholder="08123456789"></label>
+ <label>Alamat usaha<input id="contact_address" maxlength="160"></label>
+ <label>Ongkos kirim tetap per pesanan (Rp, sementara sebelum integrasi kurir)<input id="flat_shipping" type="number" min="0" inputmode="numeric"></label>
+ <button class="btn" type="submit">Simpan pengaturan</button><div class="msg" id="s-msg" role="status"></div>
+</form></section>
+<section class="grp" style="margin:12px 0 32px"><h3>Log aktivitas admin</h3><div class="stack" id="au"><p class="mt">Memuat...</p></div></section></main>
+<div id="app-footer"></div><div id="app-nav"></div><div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/assets/js/supabase.js"></script><script src="/assets/js/ui.js"></script><script src="/assets/js/products.js"></script>
+<script src="/assets/js/cart.js"></script><script src="/assets/js/auth.js"></script><script src="/assets/js/admin.js"></script>
+<script>
+const KEYS = ["hero_title", "hero_text", "contact_email", "contact_whatsapp", "contact_address", "flat_shipping"];
+(async () => {
+  if (!(await adminBoot("settings"))) return;
+  const { data } = await db.from("settings").select("key,value").in("key", KEYS);
+  (data || []).forEach((r) => { $(r.key).value = r.value; });
+  audit();
+})();
+$("sf").addEventListener("submit", async (e) => {
+  e.preventDefault(); const m = $("s-msg"), v = (k) => $(k).value.trim();
+  if (v("contact_email") && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v("contact_email"))) return say(m, "Format email belum benar.", false);
+  if (v("contact_whatsapp") && !/^\+?[0-9 -]{8,20}$/.test(v("contact_whatsapp"))) return say(m, "Nomor WhatsApp hanya angka, spasi, atau tanda -.", false);
+  if (v("flat_shipping") !== "" && !/^[0-9]{1,9}$/.test(v("flat_shipping"))) return say(m, "Ongkos kirim harus angka bulat.", false);
+  const rows = KEYS.filter((k) => v(k) !== "").map((k) => ({ key: k, value: v(k), updated_at: new Date().toISOString() }));
+  const empty = KEYS.filter((k) => v(k) === "" && k !== "flat_shipping");
+  const r1 = rows.length ? await db.from("settings").upsert(rows, { onConflict: "key" }) : {};
+  if (empty.length) await db.from("settings").delete().in("key", empty);
+  say(m, r1.error ? "Gagal menyimpan. Coba lagi." : "Pengaturan tersimpan.", !r1.error); audit();
+});
+async function audit() {
+  const { data, error } = await db.from("audit_logs").select("id,actor_id,action,entity,entity_ref,created_at").order("created_at", { ascending: false }).limit(100);
+  if (error) { $("au").innerHTML = '<p class="warn">Gagal memuat log.</p>'; return; }
+  const ids = [...new Set(data.map((x) => x.actor_id).filter(Boolean))], names = {};
+  if (ids.length) (await db.from("profiles").select("id,full_name").in("id", ids)).data.forEach((p) => (names[p.id] = p.full_name));
+  const AC = { INSERT: "menambah", UPDATE: "mengubah", DELETE: "menghapus" };
+  $("au").innerHTML = data.length ? '<table class="tb"><tr><th>Waktu</th><th>Admin</th><th>Aktivitas</th></tr>' + data.map((x) => '<tr><td>' + tglw(x.created_at) + '</td><td>' + esc(names[x.actor_id] || "-") + '</td><td>' + esc(AC[x.action] || x.action) + ' ' + esc(x.entity) + (x.entity_ref ? ' <span class="mt">' + esc(String(x.entity_ref).slice(0, 8)) + '</span>' : '') + '</td></tr>').join("") + '</table>' : '<p class="mt">Belum ada aktivitas.</p>';
+}
+</script></body></html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><link rel="stylesheet" href="/assets/css/shop.css"><link rel="stylesheet" href="/assets/css/cart.css"><link rel="stylesheet" href="/assets/css/seller.css"><title>Kategori dan Ulasan | Admin BNZEE MARKET</title></head>
+<body><div id="app-header"></div>
+<main class="w"><div id="anav"></div>
+<section class="grp" style="margin:12px 0"><h3>Kategori</h3><div class="stack" id="cl"><p class="mt">Memuat...</p></div>
+ <form class="fm" id="cf" novalidate style="margin-top:8px"><label>Nama kategori baru<input id="c-name" maxlength="60"></label><button class="btn" type="submit">Tambah kategori</button><div class="msg" id="c-msg" role="status"></div></form></section>
+<section class="grp" style="margin:12px 0 32px"><h3>Moderasi ulasan</h3><div class="stack" id="rl"><p class="mt">Memuat...</p></div></section></main>
+<div id="app-footer"></div><div id="app-nav"></div><div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/assets/js/supabase.js"></script><script src="/assets/js/ui.js"></script><script src="/assets/js/products.js"></script>
+<script src="/assets/js/cart.js"></script><script src="/assets/js/auth.js"></script><script src="/assets/js/admin.js"></script>
+<script>
+const slugify = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+(async () => { if (await adminBoot("content")) { loadCats(); loadReviews(); } })();
+async function loadCats() {
+  const { data, error } = await db.from("categories").select("id,name,slug").order("name");
+  if (error) { $("cl").innerHTML = '<p class="warn">Gagal memuat kategori.</p>'; return; }
+  $("cl").innerHTML = data.length ? data.map((c) => '<div class="pr-row" style="grid-template-columns:1fr auto"><div><b>' + esc(c.name) + '</b><div class="mt">' + esc(c.slug) + '</div></div><button class="btn ghost" data-cd="' + c.id + '" data-n="' + esc(c.name) + '">Hapus</button></div>').join("") : '<p class="mt">Belum ada kategori.</p>';
+}
+$("cl").addEventListener("click", async (e) => { const b = e.target.closest("[data-cd]"); if (!b || !confirm('Hapus kategori "' + b.dataset.n + '"? Produk di dalamnya menjadi tanpa kategori.')) return; await db.from("categories").delete().eq("id", b.dataset.cd); loadCats(); });
+$("cf").addEventListener("submit", async (e) => {
+  e.preventDefault(); const m = $("c-msg"), name = $("c-name").value.trim(), slug = slugify(name);
+  if (name.length < 2 || !slug) return say(m, "Nama kategori minimal 2 karakter.", false);
+  const r = await db.from("categories").insert({ name, slug });
+  if (r.error) return say(m, /unique|duplicate/i.test(r.error.message) ? "Kategori itu sudah ada." : "Gagal menambah kategori.", false);
+  say(m, "Kategori ditambahkan.", true); $("c-name").value = ""; loadCats();
+});
+async function loadReviews() {
+  const { data, error } = await db.from("reviews").select("id,rating,comment,status,created_at,product:products(name),buyer:profiles(full_name)").order("created_at", { ascending: false }).limit(100);
+  if (error) { $("rl").innerHTML = '<p class="warn">Gagal memuat ulasan.</p>'; return; }
+  $("rl").innerHTML = data.length ? data.map((r) => '<div class="pr-row" style="grid-template-columns:1fr auto"><div><span class="st">' + "★".repeat(r.rating) + '</span> <b>' + esc(r.product ? r.product.name : "Produk dihapus") + '</b><div class="mt">' + esc(r.buyer ? r.buyer.full_name : "Pembeli") + ' · ' + tglw(r.created_at) + ' · <span class="badge ' + (r.status === "visible" ? "paid" : "cancelled") + '">' + (r.status === "visible" ? "Tampil" : "Disembunyikan") + '</span></div>' + (r.comment ? '<p>' + esc(r.comment) + '</p>' : '') + '</div><button class="btn ghost" data-rv="' + r.id + '" data-to="' + (r.status === "visible" ? "hidden" : "visible") + '">' + (r.status === "visible" ? "Sembunyikan" : "Tampilkan") + '</button></div>').join("") : '<p class="mt">Belum ada ulasan.</p>';
+}
+$("rl").addEventListener("click", async (e) => { const b = e.target.closest("[data-rv]"); if (!b) return; const r = await db.rpc("admin_set_review_status", { p_review: b.dataset.rv, p_status: b.dataset.to }); toast(r.error ? r.error.message : "Ulasan diperbarui"); loadReviews(); });
+</script></body></html>
