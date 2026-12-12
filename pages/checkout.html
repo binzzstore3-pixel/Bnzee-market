@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><link rel="stylesheet" href="/assets/css/shop.css"><link rel="stylesheet" href="/assets/css/cart.css"><title>Checkout | BNZEE MARKET</title></head>
+<body><div id="app-header"></div>
+<main class="w"><h1>Checkout</h1><div id="co"><p class="mt">Memuat...</p></div></main>
+<div id="app-footer"></div><div id="app-nav"></div><div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/assets/js/supabase.js"></script><script src="/assets/js/ui.js"></script><script src="/assets/js/products.js"></script>
+<script src="/assets/js/cart.js"></script><script src="/assets/js/cartview.js"></script>
+<script>
+renderShell();
+let lines = [], addrs = [], addrId = null, code = "", quote = null, qerr = "", verr = "", busy = false;
+(async () => {
+  if (!(await getUserId())) return location.replace("/pages/login.html");
+  try {
+    lines = await loadCartLines();
+    addrs = (await db.from("addresses").select("*").order("is_default", { ascending: false })).data || [];
+  } catch (e) { $("co").innerHTML = errorState("rt"); $("rt").onclick = () => location.reload(); return; }
+  if (!lines.length) { $("co").innerHTML = emptyState("Keranjangmu masih kosong", "Tambahkan produk dulu sebelum checkout.", "/pages/catalog.html", "Mulai belanja"); return; }
+  addrId = addrs[0] ? addrs[0].id : null;
+  await requote(); render();
+})();
+async function requote() {
+  const r = await db.rpc("place_order", { p_address: addrId, p_voucher: code || null, p_commit: false });
+  if (r.error) { quote = null; qerr = r.error.message; } else { quote = r.data; qerr = ""; }
+}
+function render() {
+  const addrHtml = addrs.length ? addrs.map((a) => '<label class="adr"><input type="radio" name="addr" value="' + a.id + '"' + (a.id === addrId ? " checked" : "") + '><span><b>' + esc(a.recipient) + '</b> · ' + esc(a.phone) + '<br><span class="mt">' + esc(a.street) + ', ' + esc(a.city) + ', ' + esc(a.province) + ' ' + esc(a.postal_code) + '</span></span></label>').join("")
+    : '<p class="warn">Kamu belum punya alamat pengiriman.</p>';
+  const items = groupByStore(lines).map((g) => '<section class="grp"><h3>' + esc(g.store.name) + ' <span class="vf">✔</span></h3>' + g.lines.map((l) => '<div class="r" style="display:flex;justify-content:space-between;gap:12px"><span>' + esc(l.name) + ' × ' + l.qty + '</span><b>' + rp(l.price * l.qty) + '</b></div>').join("") + '</section>').join("");
+  const q = quote;
+  $("co").innerHTML = '<div class="cl two"><div class="stack">' +
+    '<section class="grp"><h3>Alamat pengiriman</h3>' + addrHtml + '<a href="/pages/profile.html#s-addr">' + (addrs.length ? "Kelola alamat" : "Tambah alamat di profil") + '</a></section>' +
+    items +
+    '<section class="grp"><h3>Kode voucher</h3><div class="vc"><input id="vin" placeholder="Masukkan kode" value="' + esc(code) + '" maxlength="20" aria-label="Kode voucher"><button class="btn" id="vbtn">' + (code ? "Ganti" : "Pakai") + '</button></div>' +
+    (verr ? '<div class="warn">' + esc(verr) + '</div>' : code && q && q.discount > 0 ? '<div class="good">Voucher dipakai.</div>' : "") + '</section>' +
+    '<div class="note">Pembayaran online belum aktif. Pesananmu akan tersimpan dengan status <b>Menunggu pembayaran</b> dan bisa dibatalkan kapan saja dari halaman Pesanan.</div>' +
+    '</div><aside class="sum">' +
+    (q ? '<div class="r"><span>Subtotal</span><b>' + rp(q.subtotal) + '</b></div><div class="r"><span>Ongkos kirim</span><b>' + rp(q.shipping) + '</b></div>' +
+         (q.discount > 0 ? '<div class="r"><span>Diskon</span><b>-' + rp(q.discount) + '</b></div>' : '') + '<div class="r tot"><span>Total</span><span>' + rp(q.total) + '</span></div>'
+       : '<div class="warn">' + esc(qerr || "Total belum bisa dihitung.") + '</div>') +
+    '<button class="btn" id="go"' + (!addrId || !q || busy ? " disabled" : "") + '>' + (busy ? "Memproses..." : "Buat pesanan") + '</button></aside></div>';
+}
+$("co").addEventListener("change", async (e) => { if (e.target.name === "addr") { addrId = e.target.value; await requote(); render(); } });
+$("co").addEventListener("click", async (e) => {
+  if (e.target.id === "vbtn") {
+    code = $("vin").value.trim().toUpperCase(); verr = ""; await requote();
+    if (qerr && code) { verr = qerr; code = ""; await requote(); }
+    render();
+  }
+  if (e.target.id === "go" && !busy) {
+    busy = true; render();
+    const r = await db.rpc("place_order", { p_address: addrId, p_voucher: code || null, p_commit: true });
+    if (r.error) { busy = false; toast(r.error.message); await requote(); render(); return; }
+    location.href = "/pages/orders.html?baru=1";
+  }
+});
+</script></body></html>

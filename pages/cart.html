@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><link rel="stylesheet" href="/assets/css/shop.css"><link rel="stylesheet" href="/assets/css/cart.css"><title>Keranjang | BNZEE MARKET</title></head>
+<body><div id="app-header"></div>
+<main class="w"><h1>Keranjang belanja</h1><div id="cart"><p class="mt">Memuat...</p></div></main>
+<div id="app-footer"></div><div id="app-nav"></div><div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/assets/js/supabase.js"></script><script src="/assets/js/ui.js"></script><script src="/assets/js/products.js"></script>
+<script src="/assets/js/cart.js"></script><script src="/assets/js/cartview.js"></script>
+<script>
+renderShell();
+let lines = [];
+(async () => { if (!(await getUserId())) return location.replace("/pages/login.html"); load(); })();
+async function load() {
+  try { lines = await loadCartLines(); render(); refreshCartCount(); }
+  catch (e) { $("cart").innerHTML = errorState("rt"); $("rt").onclick = load; }
+}
+function lineHtml(l) {
+  return '<div class="ln"><div class="th">' + (l.img ? '<img src="' + esc(l.img) + '" alt="">' : esc(l.name.charAt(0))) + '</div><div>' +
+    '<div class="nm"><a href="/pages/product.html?id=' + l.productId + '">' + esc(l.name) + '</a></div><div class="pr">' + rp(l.price) + '</div>' +
+    (l.bad ? '<div class="warn">' + (l.stock <= 0 ? 'Stok habis' : 'Stok tersisa ' + l.stock + ', kurangi jumlahnya') + '</div>' : '') +
+    '<div class="ctl"><button data-a="dec" data-id="' + l.id + '" aria-label="Kurangi">−</button><span>' + l.qty + '</span><button data-a="inc" data-id="' + l.id + '" aria-label="Tambah">+</button><button class="rm" data-a="del" data-id="' + l.id + '">Hapus</button></div></div></div>';
+}
+function render() {
+  if (!lines.length) { $("cart").innerHTML = emptyState("Keranjangmu masih kosong", "Yuk cari produk yang kamu suka.", "/pages/catalog.html", "Mulai belanja"); return; }
+  const ok = lines.filter((l) => !l.missing), sub = ok.reduce((a, l) => a + l.price * l.qty, 0), bad = lines.some((l) => l.missing || l.bad);
+  const missing = lines.filter((l) => l.missing).map((l) => '<div class="grp"><div class="warn">Ada produk yang sudah tidak tersedia.</div><div class="ctl"><button class="rm" data-a="del" data-id="' + l.id + '">Hapus dari keranjang</button></div></div>').join("");
+  $("cart").innerHTML = '<div class="cl two"><div class="stack">' + missing +
+    groupByStore(lines).map((g) => '<section class="grp"><h3>' + esc(g.store.name) + ' <span class="vf">✔</span></h3>' + g.lines.map(lineHtml).join("") + '</section>').join("") +
+    '</div><aside class="sum"><div class="r"><span>Subtotal (' + ok.reduce((a, l) => a + l.qty, 0) + ' barang)</span><b>' + rp(sub) + '</b></div>' +
+    '<p class="mt">Ongkos kirim dan voucher dihitung di halaman checkout.</p>' +
+    (bad ? '<p class="warn">Perbaiki produk bermasalah dulu sebelum checkout.</p>' : '') +
+    '<a class="btn" style="text-align:center;' + (bad ? 'pointer-events:none;opacity:.5' : '') + '" href="/pages/checkout.html">Lanjut ke checkout</a></aside></div>';
+}
+$("cart").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  const l = lines.find((x) => x.id === b.dataset.id); let r;
+  if (b.dataset.a === "del") r = await db.from("cart_items").delete().eq("id", b.dataset.id);
+  else if (l) {
+    const n = l.qty + (b.dataset.a === "inc" ? 1 : -1);
+    if (n < 1) return;
+    if (n > Math.min(l.stock, 99)) return toast("Stok hanya " + l.stock);
+    r = await db.from("cart_items").update({ quantity: n }).eq("id", b.dataset.id);
+  }
+  if (r && r.error) toast("Gagal memperbarui. Coba lagi.");
+  load();
+});
+</script></body></html>

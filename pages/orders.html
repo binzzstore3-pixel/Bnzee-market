@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><link rel="stylesheet" href="/assets/css/shop.css"><link rel="stylesheet" href="/assets/css/cart.css"><title>Pesanan Saya | BNZEE MARKET</title></head>
+<body><div id="app-header"></div>
+<main class="w"><h1>Pesanan saya</h1><div id="new"></div><div id="ord" class="stack" style="margin:16px 0 32px"><p class="mt">Memuat...</p></div></main>
+<div id="app-footer"></div><div id="app-nav"></div><div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/assets/js/supabase.js"></script><script src="/assets/js/ui.js"></script><script src="/assets/js/products.js"></script>
+<script src="/assets/js/cart.js"></script><script src="/assets/js/cartview.js"></script>
+<script>
+renderShell();
+const ST = { pending_payment: "Menunggu pembayaran", paid: "Sudah dibayar", processing: "Diproses", shipped: "Dikirim", delivered: "Diterima", completed: "Selesai", cancelled: "Dibatalkan", refunded: "Dikembalikan" };
+if (new URLSearchParams(location.search).get("baru")) $("new").innerHTML = '<div class="note">Pesanan berhasil dibuat. Pembayaran online akan tersedia di tahap berikutnya; sementara itu pesananmu tersimpan dengan status menunggu pembayaran.</div>';
+(async () => { if (!(await getUserId())) return location.replace("/pages/login.html"); load(); })();
+async function load() {
+  const { data, error } = await db.from("orders").select("id,status,subtotal,shipping_cost,discount,total,created_at,store:stores(name),items:order_items(name,price,quantity)").order("created_at", { ascending: false });
+  if (error) { $("ord").innerHTML = errorState("rt"); $("rt").onclick = load; return; }
+  $("ord").innerHTML = data.length ? data.map((o) => '<section class="grp"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>' + esc(o.store ? o.store.name : "Toko") + '</b><span class="badge ' + o.status + '">' + esc(ST[o.status] || o.status) + '</span></div>' +
+    '<span class="mt">' + new Date(o.created_at).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) + '</span>' +
+    o.items.map((i) => '<div style="display:flex;justify-content:space-between;gap:12px"><span>' + esc(i.name) + ' × ' + i.quantity + '</span><span>' + rp(i.price * i.quantity) + '</span></div>').join("") +
+    (o.shipping_cost ? '<div class="mt">Ongkos kirim: ' + rp(o.shipping_cost) + '</div>' : '') + (o.discount ? '<div class="mt">Diskon: -' + rp(o.discount) + '</div>' : '') +
+    '<div style="display:flex;justify-content:space-between;gap:12px"><b>Total</b><b>' + rp(o.total) + '</b></div>' +
+    (o.status === "pending_payment" ? '<div class="ctl"><button class="rm" style="border:1px solid var(--ln);height:36px" data-cancel="' + o.id + '">Batalkan pesanan</button></div>' : '') + '</section>').join("")
+    : emptyState("Belum ada pesanan", "Pesanan yang kamu buat akan muncul di sini.", "/pages/catalog.html", "Mulai belanja");
+}
+$("ord").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-cancel]"); if (!b) return;
+  if (!confirm("Batalkan pesanan ini?")) return;
+  b.disabled = true; const r = await db.rpc("cancel_order", { p_order: b.dataset.cancel });
+  if (r.error) toast(r.error.message); else toast("Pesanan dibatalkan"); load();
+});
+</script></body></html>
