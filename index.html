@@ -55,6 +55,9 @@
 <script src="/assets/js/cart.js"></script>
 <script>
 renderShell(); bindCardActions();
+db.from("settings").select("key,value").in("key", ["hero_title", "hero_text"]).then(({ data }) => {
+  (data || []).forEach((r) => { const el = document.querySelector(r.key === "hero_title" ? ".hero h1" : ".hero p"); if (el) el.textContent = r.value; });
+});
 async function load(id, fn, n) {
   const el = $(id); el.innerHTML = skeletonCards(n);
   try {
@@ -99,4 +102,4 @@ load("g-new", () => fetchProducts({ sort: "terbaru", size: 5 }).then((r) => r.it
 })();
 </script>
 </body>
-</html>a
+</html>
