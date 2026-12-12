@@ -58,7 +58,7 @@
  <a class="btn ghost" href="/pages/orders.html">Lihat riwayat pesanan</a></section>
 
 <section class="box" id="s-set"><h2>Pengaturan akun</h2>
- <div class="acts"><button class="btn" id="out">Keluar</button><button class="btn ghost" id="out-all">Keluar dari semua perangkat</button></div>
+ <div class="acts"><a class="btn ghost" id="seller-link" href="/pages/seller-register.html" hidden>Buka toko</a><button class="btn" id="out">Keluar</button><button class="btn ghost" id="out-all">Keluar dari semua perangkat</button></div>
  <p class="mt">Ingin menghapus akun? Hubungi kami lewat halaman kontak.</p></section>
 </div></main>
 <div id="app-footer"></div><div id="app-nav"></div><div id="toast" role="status"></div>
@@ -81,6 +81,7 @@ function drawPic() { $("pic").innerHTML = safeUrl(me.avatar_url) ? '<img src="' 
   if (!me) return location.replace("/pages/login.html");
   $("f-name").value = me.full_name; $("f-phone").value = me.phone || ""; $("f-email").value = user.email; drawPic();
   loadAddr(); drawAct();
+  db.from("stores").select("id").eq("owner_id", uid).maybeSingle().then((r) => { if (r.data) { $("seller-link").textContent = "Dashboard toko"; $("seller-link").href = "/seller/dashboard.html"; $("seller-link").hidden = false; } else if (me.role === "admin") { $("seller-link").hidden = false; } });
 })();
 
 $("avfile").addEventListener("change", async (e) => {
