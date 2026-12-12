@@ -1,206 +1,102 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#08090d">
-  <title>Profil Saya — BNZEE MARKET</title>
-  <style>
-    :root {
-      --bg:#08090d; --panel:#12141c; --panel2:#0e1016; --line:#252833;
-      --text:#f4f6fb; --muted:#969baa; --blue:#4d7cff; --blue2:#2f62ed;
-      --green:#39c98a; --radius:22px;
-    }
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:94px}
-    button,input{font:inherit}
-    button{cursor:pointer}
-    .top-promo{padding:13px 16px;text-align:center;background:#10131c;border-bottom:1px solid var(--line);font-size:13px;color:#d8deeb}
-    .top-promo b{color:#7da0ff}
-    header{position:sticky;top:0;z-index:5;background:rgba(8,9,13,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-    .head{max-width:900px;margin:auto;padding:17px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px}
-    .brand{font-size:21px;font-weight:850;letter-spacing:-.7px;line-height:1.05}
-    .brand span{display:block;color:var(--blue);margin-top:5px}
-    .head-actions{display:flex;gap:9px}
-    .head-btn{background:#10121a;border:1px solid #292d39;color:#e8ebf3;border-radius:13px;padding:10px 13px}
-    .wrap{max-width:900px;margin:0 auto;padding:26px 20px}
-    .breadcrumb{color:var(--muted);font-size:13px;margin:2px 0 18px}
-    h1{font-size:29px;letter-spacing:-1px;margin:0 0 7px}
-    .sub{color:var(--muted);margin:0 0 23px;font-size:14px}
-    .profile-card{background:linear-gradient(145deg,#151923,#101219 75%);border:1px solid #292e3a;border-radius:25px;padding:22px;position:relative;overflow:hidden}
-    .profile-card:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;right:-65px;top:-95px;background:rgba(77,124,255,.12);filter:blur(2px)}
-    .profile-top{display:flex;align-items:center;gap:16px;position:relative;z-index:1}
-    .avatar{width:68px;height:68px;border-radius:21px;background:linear-gradient(140deg,#5c8aff,#315bd7);display:grid;place-items:center;font-size:26px;font-weight:800;box-shadow:0 10px 30px #315bd744}
-    .user-name{font-size:21px;font-weight:750;margin-bottom:5px}
-    .user-email{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
-    .role{display:inline-flex;margin-top:9px;background:#1d2b4b;color:#9db8ff;border:1px solid #2d4576;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700}
-    .edit-btn{margin-left:auto;align-self:flex-start;border:1px solid #343a49;background:#191d28;color:#e9edfa;padding:9px 12px;border-radius:12px;position:relative;z-index:1}
-    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px;position:relative;z-index:1}
-    .stat{background:#0c0f16;border:1px solid #252a36;border-radius:15px;padding:13px}
-    .stat strong{display:block;font-size:20px;margin-bottom:4px}
-    .stat span{font-size:12px;color:var(--muted)}
-    .section-title{font-size:18px;font-weight:750;margin:27px 0 13px}
-    .menu-card{background:var(--panel);border:1px solid var(--line);border-radius:19px;overflow:hidden}
-    .menu-item{display:flex;align-items:center;gap:13px;padding:16px;border-bottom:1px solid #242833;color:var(--text);text-decoration:none}
-    .menu-item:last-child{border-bottom:0}
-    .menu-icon{width:39px;height:39px;border-radius:13px;background:#1b2232;display:grid;place-items:center;color:#91adff;font-size:17px;flex-shrink:0}
-    .menu-copy{flex:1}
-    .menu-copy b{display:block;font-size:14px;margin-bottom:3px}
-    .menu-copy small{color:var(--muted);font-size:12px}
-    .chevron{color:#737b8d;font-size:22px}
-    .quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-    .quick{padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:17px}
-    .quick .qicon{font-size:21px;margin-bottom:10px}
-    .quick b{display:block;font-size:14px}
-    .quick small{display:block;color:var(--muted);margin-top:4px;font-size:12px}
-    .logout{width:100%;margin-top:20px;background:#211316;color:#ff8d96;border:1px solid #51252c;padding:15px;border-radius:15px;font-weight:700}
-    footer{max-width:900px;margin:24px auto 0;padding:22px 20px 28px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;line-height:1.8}
-    footer b{color:#e6eaf4;font-size:15px}
-    .bottom-nav{position:fixed;z-index:10;bottom:0;left:0;right:0;background:rgba(10,11,16,.97);backdrop-filter:blur(16px);border-top:1px solid #292d38;display:flex;justify-content:center;padding:9px max(10px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom))}
-    .nav-inner{width:min(600px,100%);display:grid;grid-template-columns:repeat(5,1fr)}
-    .nav-item{border:0;background:transparent;color:#858c9b;display:flex;flex-direction:column;align-items:center;gap:5px;padding:5px 2px;font-size:11px}
-    .nav-item span:first-child{font-size:20px;line-height:1.2}
-    .nav-item.active{color:#8eacff}
-    .nav-item.active span:first-child{filter:drop-shadow(0 0 7px #4d7cff66)}
-    .modal-backdrop{display:none;position:fixed;inset:0;background:#000a;z-index:20;align-items:center;justify-content:center;padding:18px}
-    .modal-backdrop.show{display:flex}
-    .modal{width:min(440px,100%);background:#141720;border:1px solid #303646;border-radius:22px;padding:22px}
-    .modal h2{margin:0 0 18px;font-size:20px}
-    .field{margin:12px 0}
-    .field label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
-    .field input{width:100%;background:#090c12;color:white;border:1px solid #343a49;border-radius:12px;padding:13px;outline:none}
-    .field input:focus{border-color:var(--blue)}
-    .modal-actions{display:flex;gap:9px;margin-top:18px}
-    .modal-actions button{flex:1;border:0;border-radius:12px;padding:12px;font-weight:700}
-    .cancel{background:#252a36;color:#e5e9f2}.save{background:var(--blue);color:white}
-    .toast{position:fixed;left:50%;bottom:105px;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#202737;border:1px solid #3a4969;padding:11px 16px;border-radius:12px;font-size:13px;transition:.25s;z-index:30;white-space:nowrap}
-    .toast.show{opacity:1;transform:translate(-50%,0)}
-    @media(min-width:700px){.wrap{padding-top:38px}.profile-card{padding:27px}.quick-grid{grid-template-columns:repeat(4,1fr)}}
-    @media(max-width:390px){.head{padding:15px}.head-btn{padding:9px}.wrap{padding:23px 15px}.stats{gap:7px}.stat{padding:11px 9px}.stat strong{font-size:18px}.edit-btn{font-size:12px;padding:8px}}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08090d">
+<title>BNZEE MARKET — Profil</title>
+<style>
+:root{--bg:#08090d;--panel:#12141c;--panel2:#0e1016;--line:#252833;--text:#f4f6fb;--muted:#969baa;--blue:#4d7cff;--blue2:#2f62ed;--red:#ff8d96}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:88px}button,input{font:inherit}button{cursor:pointer}
+.promo{padding:13px 16px;text-align:center;background:#10131c;border-bottom:1px solid var(--line);font-size:13px;color:#d8deeb}.promo b{color:#7da0ff}
+header{position:sticky;top:0;z-index:5;background:#08090df2;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.head{max-width:900px;margin:auto;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{font-size:21px;font-weight:850;letter-spacing:-.7px;line-height:1.05}.brand span{display:block;color:var(--blue);margin-top:5px}.head-actions{display:flex;gap:8px}.head-btn{background:#10121a;border:1px solid #292d39;color:#e8ebf3;border-radius:13px;padding:10px 12px}
+.wrap{max-width:900px;margin:auto;padding:25px 20px}.view{display:none}.view.active{display:block}.crumb{color:var(--muted);font-size:13px;margin:2px 0 18px}h1{font-size:29px;letter-spacing:-1px;margin:0 0 7px}h2{font-size:18px;margin:27px 0 13px}.sub{color:var(--muted);margin:0 0 23px;font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:19px;overflow:hidden}.profile-card{background:linear-gradient(145deg,#151923,#101219 75%);border:1px solid #292e3a;border-radius:25px;padding:22px;position:relative;overflow:hidden}.profile-card:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;right:-65px;top:-95px;background:#4d7cff20}.profile-top{display:flex;align-items:center;gap:15px;position:relative;z-index:1}.avatar{width:66px;height:66px;border-radius:20px;background:linear-gradient(140deg,#5c8aff,#315bd7);display:grid;place-items:center;font-size:26px;font-weight:800}.user-name{font-size:21px;font-weight:750;margin-bottom:5px}.email{color:var(--muted);font-size:14px;overflow-wrap:anywhere}.role{display:inline-flex;margin-top:9px;background:#1d2b4b;color:#9db8ff;border:1px solid #2d4576;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700}.edit{margin-left:auto;align-self:flex-start;border:1px solid #343a49;background:#191d28;color:#e9edfa;padding:9px 12px;border-radius:12px;position:relative;z-index:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px;position:relative;z-index:1}.stat{background:#0c0f16;border:1px solid #252a36;border-radius:15px;padding:13px}.stat strong{display:block;font-size:20px;margin-bottom:4px}.stat span{font-size:12px;color:var(--muted)}
+.quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.quick{padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:17px;color:var(--text);text-align:left}.quick .qi{font-size:21px;margin-bottom:10px}.quick b{display:block;font-size:14px}.quick small{display:block;color:var(--muted);margin-top:4px;font-size:12px}
+.menu-item{width:100%;display:flex;align-items:center;gap:13px;padding:15px 16px;border:0;border-bottom:1px solid #242833;background:transparent;color:var(--text);text-align:left}.menu-item:last-child{border-bottom:0}.mi{width:39px;height:39px;border-radius:13px;background:#1b2232;display:grid;place-items:center;color:#91adff;flex-shrink:0;font-size:17px}.mc{flex:1}.mc b{display:block;font-size:14px;margin-bottom:3px}.mc small{color:var(--muted);font-size:12px}.arrow{color:#737b8d;font-size:22px}
+.logout{width:100%;margin-top:20px;background:#211316;color:var(--red);border:1px solid #51252c;padding:15px;border-radius:15px;font-weight:700}
+.back{border:1px solid #343a49;background:#151923;color:#dfe5f4;padding:10px 14px;border-radius:12px;margin-bottom:20px}.empty{padding:25px;text-align:center;color:var(--muted)}.empty .big{font-size:36px;margin-bottom:10px}.primary{border:0;border-radius:12px;background:var(--blue);color:white;padding:12px 17px;font-weight:700}.secondary{border:1px solid #343a49;background:#191d28;color:#e9edfa;padding:11px 15px;border-radius:12px}.field{margin:13px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}.field input{width:100%;background:#090c12;color:white;border:1px solid #343a49;border-radius:12px;padding:13px;outline:none}.field input:focus{border-color:var(--blue)}
+footer{max-width:900px;margin:24px auto 0;padding:22px 20px 28px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;line-height:1.8}footer b{color:#e6eaf4;font-size:15px}
+.bottom{position:fixed;z-index:10;bottom:0;left:0;right:0;background:#0a0b10f7;backdrop-filter:blur(16px);border-top:1px solid #292d38;display:flex;justify-content:center;padding:9px 10px calc(9px + env(safe-area-inset-bottom))}.nav{width:min(600px,100%);display:grid;grid-template-columns:repeat(5,1fr)}.nav button{border:0;background:transparent;color:#858c9b;display:flex;flex-direction:column;align-items:center;gap:5px;padding:5px 2px;font-size:11px}.nav button span:first-child{font-size:20px;line-height:1.2}.nav button.active{color:#8eacff}
+.modal-bg{display:none;position:fixed;inset:0;background:#000a;z-index:20;align-items:center;justify-content:center;padding:18px}.modal-bg.show{display:flex}.modal{width:min(440px,100%);background:#141720;border:1px solid #303646;border-radius:22px;padding:22px}.modal h2{margin:0 0 18px}.actions{display:flex;gap:9px;margin-top:18px}.actions button{flex:1}.toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#202737;border:1px solid #3a4969;padding:11px 16px;border-radius:12px;font-size:13px;transition:.25s;z-index:30;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:700px){.wrap{padding-top:36px}.profile-card{padding:27px}.quick-grid{grid-template-columns:repeat(4,1fr)}}@media(max-width:390px){.head{padding:14px}.head-btn{padding:9px}.wrap{padding:22px 15px}.stats{gap:7px}.stat{padding:10px 8px}.stat strong{font-size:18px}.edit{font-size:12px;padding:8px}}
+</style>
 </head>
 <body>
-  <div class="top-promo">Gratis ongkir untuk pembelian pertama dengan kode <b>BARU10</b></div>
-  <header>
-    <div class="head">
-      <div class="brand">BNZEE <span>MARKET</span></div>
-      <div class="head-actions">
-        <button class="head-btn" onclick="toast('Keranjang kamu masih kosong')">🛒 <span id="cartCount">0</span></button>
-        <button class="head-btn" onclick="toast('Tema gelap sedang digunakan')">Tema</button>
-      </div>
-    </div>
-  </header>
+<div class="promo">Gratis ongkir untuk pembelian pertama dengan kode <b>BARU10</b></div>
+<header><div class="head"><div class="brand">BNZEE <span>MARKET</span></div><div class="head-actions"><button class="head-btn" onclick="go('cart')">🛒 <span id="cartCount">0</span></button><button class="head-btn" onclick="toast('Tema gelap sedang digunakan')">Tema</button></div></div></header>
 
-  <main class="wrap">
-    <div class="breadcrumb">Home / Akun / Profil saya</div>
-    <h1>Profil saya</h1>
-    <p class="sub">Kelola informasi akun dan aktivitas belanja kamu.</p>
+<main class="wrap">
+<section class="view active" id="profile">
+<div class="crumb">Home / Akun / Profil saya</div><h1>Profil saya</h1><p class="sub">Kelola informasi akun dan aktivitas belanja kamu.</p>
+<div class="profile-card"><div class="profile-top"><div class="avatar" id="avatar">B</div><div><div class="user-name" id="displayName">Bintang</div><div class="email" id="displayEmail">emailkamu@example.com</div><div class="role">✦ PEMBELI</div></div><button class="edit" onclick="openEdit()">Edit profil</button></div>
+<div class="stats"><div class="stat"><strong id="orderTotal">0</strong><span>Total pesanan</span></div><div class="stat"><strong>0</strong><span>Dalam proses</span></div><div class="stat"><strong id="wishTotal">0</strong><span>Wishlist</span></div></div></div>
+<h2>Aktivitas belanja</h2><div class="quick-grid">
+<button class="quick" onclick="go('orders')"><div class="qi">📦</div><b>Pesanan saya</b><small>Lihat status pesanan</small></button>
+<button class="quick" onclick="go('wishlist')"><div class="qi">♡</div><b>Wishlist</b><small>Produk yang disimpan</small></button>
+<button class="quick" onclick="go('cart')"><div class="qi">🛍️</div><b>Keranjang</b><small>Produk pilihan kamu</small></button>
+<button class="quick" onclick="go('vouchers')"><div class="qi">🎟️</div><b>Voucher</b><small>Promo dan diskon</small></button></div>
+<h2>Pengaturan akun</h2><div class="card">
+<button class="menu-item" onclick="go('address')"><span class="mi">⌖</span><span class="mc"><b>Alamat pengiriman</b><small>Atur alamat tujuan paket</small></span><span class="arrow">›</span></button>
+<button class="menu-item" onclick="openEdit()"><span class="mi">♙</span><span class="mc"><b>Informasi pribadi</b><small>Nama dan email akun</small></span><span class="arrow">›</span></button>
+<button class="menu-item" onclick="go('security')"><span class="mi">♧</span><span class="mc"><b>Keamanan akun</b><small>Kelola keamanan akun kamu</small></span><span class="arrow">›</span></button>
+<button class="menu-item" onclick="go('help')"><span class="mi">?</span><span class="mc"><b>Pusat bantuan</b><small>Hubungi tim BNZEE MARKET</small></span><span class="arrow">›</span></button></div>
+<button class="logout" onclick="logout()">Keluar dari akun</button>
+</section>
 
-    <section class="profile-card">
-      <div class="profile-top">
-        <div class="avatar" id="avatar">B</div>
-        <div>
-          <div class="user-name" id="displayName">Bintang</div>
-          <div class="user-email" id="displayEmail">emailkamu@example.com</div>
-          <div class="role">✦ PEMBELI</div>
-        </div>
-        <button class="edit-btn" onclick="openEdit()">Edit profil</button>
-      </div>
-      <div class="stats">
-        <div class="stat"><strong>0</strong><span>Total pesanan</span></div>
-        <div class="stat"><strong>0</strong><span>Dalam proses</span></div>
-        <div class="stat"><strong>0</strong><span>Wishlist</span></div>
-      </div>
-    </section>
-
-    <h2 class="section-title">Aktivitas belanja</h2>
-    <div class="quick-grid">
-      <div class="quick"><div class="qicon">📦</div><b>Pesanan saya</b><small>Lihat status pesanan</small></div>
-      <div class="quick"><div class="qicon">♡</div><b>Wishlist</b><small>Produk yang disimpan</small></div>
-      <div class="quick"><div class="qicon">🛍️</div><b>Keranjang</b><small>Produk pilihan kamu</small></div>
-      <div class="quick"><div class="qicon">🎟️</div><b>Voucher</b><small>Promo dan diskon</small></div>
-    </div>
-
-    <h2 class="section-title">Pengaturan akun</h2>
-    <div class="menu-card">
-      <a class="menu-item" href="#" onclick="toast('Fitur alamat bisa dihubungkan ke sistem toko');return false">
-        <div class="menu-icon">⌖</div><div class="menu-copy"><b>Alamat pengiriman</b><small>Atur alamat tujuan paket</small></div><span class="chevron">›</span>
-      </a>
-      <a class="menu-item" href="#" onclick="openEdit();return false">
-        <div class="menu-icon">♙</div><div class="menu-copy"><b>Informasi pribadi</b><small>Nama dan email akun</small></div><span class="chevron">›</span>
-      </a>
-      <a class="menu-item" href="#" onclick="toast('Pengaturan keamanan segera tersedia');return false">
-        <div class="menu-icon">♧</div><div class="menu-copy"><b>Keamanan akun</b><small>Kelola keamanan akun kamu</small></div><span class="chevron">›</span>
-      </a>
-      <a class="menu-item" href="mailto:halo@bnzeemarket.id">
-        <div class="menu-icon">?</div><div class="menu-copy"><b>Pusat bantuan</b><small>Hubungi tim BNZEE MARKET</small></div><span class="chevron">›</span>
-      </a>
-    </div>
-
-    <button class="logout" onclick="toast('Contoh tampilan: hubungkan tombol ini ke sistem logout')">Keluar dari akun</button>
-  </main>
-
-  <footer>
-    <b>BNZEE MARKET</b><br>
-    One Market, Unlimited Possibilities.<br><br>
-    Email: halo@bnzeemarket.id<br>
-    WhatsApp: 08xx-xxxx-xxxx<br>
-    © 2026 BNZEE MARKET. All rights reserved.
-  </footer>
-
-  <nav class="bottom-nav">
-    <div class="nav-inner">
-      <button class="nav-item" onclick="toast('Menu Home')"><span>⌂</span><span>Home</span></button>
-      <button class="nav-item" onclick="toast('Menu Kategori')"><span>▦</span><span>Kategori</span></button>
-      <button class="nav-item" onclick="toast('Keranjang kamu kosong')"><span>🛒</span><span>Keranjang</span></button>
-      <button class="nav-item" onclick="toast('Menu Pesanan')"><span>▤</span><span>Pesanan</span></button>
-      <button class="nav-item active"><span>◉</span><span>Profil</span></button>
-    </div>
-  </nav>
-
-  <div class="modal-backdrop" id="editModal" onclick="if(event.target===this)closeEdit()">
-    <div class="modal">
-      <h2>Edit profil</h2>
-      <div class="field"><label for="nameInput">Nama pengguna</label><input id="nameInput" maxlength="35" placeholder="Nama kamu"></div>
-      <div class="field"><label for="emailInput">Email</label><input id="emailInput" type="email" placeholder="nama@email.com"></div>
-      <div class="modal-actions"><button class="cancel" onclick="closeEdit()">Batal</button><button class="save" onclick="saveProfile()">Simpan</button></div>
-    </div>
-  </div>
-  <div class="toast" id="toast"></div>
-
-  <script>
-    const $ = id => document.getElementById(id);
-    let toastTimer;
-    function toast(message){
-      $('toast').textContent=message;
-      $('toast').classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2300);
-    }
-    function openEdit(){
-      $('nameInput').value=$('displayName').textContent;
-      $('emailInput').value=$('displayEmail').textContent;
-      $('editModal').classList.add('show');
-    }
-    function closeEdit(){ $('editModal').classList.remove('show'); }
-    function saveProfile(){
-      const name=$('nameInput').value.trim();
-      const email=$('emailInput').value.trim();
-      if(!name){toast('Nama tidak boleh kosong');return}
-      if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast('Format email belum benar');return}
-      $('displayName').textContent=name;
-      $('displayEmail').textContent=email || 'Email belum ditambahkan';
-      $('avatar').textContent=name.charAt(0).toUpperCase();
-      try{localStorage.setItem('bnzee_profile',JSON.stringify({name,email}))}catch(e){}
-      closeEdit();toast('Profil berhasil diperbarui');
-    }
-    try{
-      const saved=JSON.parse(localStorage.getItem('bnzee_profile')||'null');
-      if(saved){
-        if(saved.name){$('displayName').textContent=saved.name;$('avatar').textContent=saved.name.charAt(0).toUpperCase()}
-        if(saved.email)$('displayEmail').textContent=saved.email;
-      }
-    }catch(e){}
-  </script>
-</body>
-</html>q
+<section class="view" id="orders"><button class="back" onclick="go('profile')">← Kembali ke profil</button><div class="crumb">Akun / Pesanan</div><h1>Pesanan saya</h1><p class="sub">Pantau semua transaksi BNZEE MARKET.</p><div class="card empty"><div class="big">📦</div><b>Belum ada pesanan</b><p>Pesanan yang kamu buat akan tampil di sini.</p><button class="primary" onclick="go('home')">Mulai belanja</button></div></section>
+<section class="view" id="wishlist"><button class="back" onclick="go('profile')">← Kembali ke profil</button><div class="crumb">Akun / Wishlist</div><h1>Wishlist</h1><p class="sub">Produk favorit yang kamu simpan.</p><div class="card empty"><div class="big">♡</div><b>Wishlist masih kosong</b><p>Simpan produk favorit agar mudah ditemukan lagi.</p><button class="primary" onclick="go('home')">Cari produk</button></div></section>
+<section class="view" id="cart"><button class="back" onclick="go('profile')">← Kembali ke profil</button><div class="crumb">Belanja / Keranjang</div><h1>Keranjang</h1><p class="sub">Periksa produk pilihan sebelum checkout.</p><div class="card empty"><div class="big">🛒</div><b>Keranjang kamu kosong</b><p>Yuk, temukan produk yang kamu butuhkan.</p><button class="primary" onclick="go('home')">Mulai belanja</button></div></section>
+<section class="view" id="vouchers"><button class="back" onclick="go('profile')">← Kembali ke profil</button><div class="crumb">Akun / Voucher</div><h1>Voucher saya</h1><p class="sub">Gunakan promo saat berbelanja.</p><div class="card" style="padding:18px"><b>🎟️ BARU10</b><p class="sub" style="margin:7px 0 0">Gratis ongkir untuk pembelian pertama. Syarat dan ketentuan berlaku.</p></div></section>
+<section class="view" id="address"><button class="back" onclick="go('profile')">← Kembali ke profil</button><div class="crumb">Akun / Alamat</div><h1>Alamat pengiriman</h1><p class="sub">Simpan alamat tujuan pesanan kamu.</p><div class="card" style="padding:18px"><div class="field"><label>Nama penerima</label><input id="recipient" placeholder="Nama penerima"></div><div class="field"><label>Nomor WhatsApp</label><input id="phone" placeholder="08xxxxxxxxxx" inputmode="tel"></div><div class="field"><label>Alamat lengkap</label><input id="addressText" placeholder="Jalan, desa, kecamatan, kota"></div><button class="primary" onclick="saveAddress()">Simpan alamat</button><p id="addressSaved" class="sub" style="margin:13px 0 0"></p></div></section>
+<section class="view" id="security"><button class="back" onclick="go('profile')">← Kembali ke profil</button><div class="crumb">Akun / Keamanan</div><h1>Keamanan akun</h1><p class="sub">Informasi keamanan akun kamu.</p><div class="card"><div class="menu-item"><span class="mi">🔒</span><span class="mc"><b>Kata sandi</b><small>Pengelolaan kata sandi dilakukan melalui layanan login.</small></span></div><div class="menu-item"><span class="mi">✉</span><span class="mc"><b>Email akun</b><small id="securityEmail">emailkamu@example.com</small></span></div></div><p class="sub" style="margin-top:13px">Halaman ini belum terhubung ke sistem autentikasi/backend.</p></section>
+<section class="view" id="help"><button class="back" onclick="go('profile')">← Kembali ke profil</button><div class="crumb">Bantuan</div><h1>Pusat bantuan</h1><p class="sub">Kami siap membantu kendala belanja kamu.</p><div class="card"><a class="menu-item" href="mailto:halo@bnzeemarket.id"><span class="mi">✉</span><span class="mc"><b>Email BNZEE MARKET</b><small>halo@bnzeemarket.id</small></span><span class="arrow">↗</span></a><a class="menu-item" href="https://wa.me/" target="_blank" rel="noopener"><span class="mi">☏</span><span class="mc"><b>WhatsApp</b><small>Hubungi layanan pelanggan</small></span><span class="arrow">↗</span></a></div></section>
+<section class="view" id="home"><button class="back" onclick="go('profile')">← Kembali</button><h1>BNZEE MARKET</h1><p class="sub">One Market, Unlimited Possibilities.</p><div class="card empty"><div class="big">🛍️</div><b>Halaman utama toko</b><p>Hubungkan tombol ini ke halaman utama toko kamu.</p></div></section>
+<section class="view" id="categories"><button class="back" onclick="go('profile')">← Kembali</button><h1>Kategori</h1><p class="sub">Jelajahi kategori produk BNZEE MARKET.</p><div class="quick-grid"><div class="quick">🍜<b>Makanan</b></div><div class="quick">⚽<b>Olahraga</b></div><div class="quick">🚗<b>Otomotif</b></div><div class="quick">🏠<b>Rumah</b></div></div></section>
+</main>
+<footer><b>BNZEE MARKET</b><br>One Market, Unlimited Possibilities.<br><br>Email: halo@bnzeemarket.id<br>WhatsApp: 08xx-xxxx-xxxx<br>© 2026 BNZEE MARKET. All rights reserved.</footer>
+<nav class="bottom"><div class="nav">
+<button data-nav="home" onclick="go('home')"><span>⌂</span><span>Home</span></button>
+<button data-nav="categories" onclick="go('categories')"><span>▦</span><span>Kategori</span></button>
+<button data-nav="cart" onclick="go('cart')"><span>🛒</span><span>Keranjang</span></button>
+<button data-nav="orders" onclick="go('orders')"><span>▤</span><span>Pesanan</span></button>
+<button data-nav="profile" class="active" onclick="go('profile')"><span>◉</span><span>Profil</span></button>
+</div></nav>
+<div class="modal-bg" id="editModal" onclick="if(event.target===this)closeEdit()"><div class="modal"><h2>Edit profil</h2><div class="field"><label>Nama pengguna</label><input id="nameInput" maxlength="35" placeholder="Nama kamu"></div><div class="field"><label>Email</label><input id="emailInput" type="email" placeholder="nama@email.com"></div><div class="actions"><button class="secondary" onclick="closeEdit()">Batal</button><button class="primary" onclick="saveProfile()">Simpan</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+function go(id){
+ document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+ const target=$(id); if(target)target.classList.add('active');
+ document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===id));
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+let toastTimer;
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
+function openEdit(){$('nameInput').value=$('displayName').textContent;$('emailInput').value=$('displayEmail').textContent;$('editModal').classList.add('show')}
+function closeEdit(){$('editModal').classList.remove('show')}
+function saveProfile(){
+ const name=$('nameInput').value.trim(),email=$('emailInput').value.trim();
+ if(!name){toast('Nama tidak boleh kosong');return}
+ if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){toast('Format email belum benar');return}
+ $('displayName').textContent=name;$('displayEmail').textContent=email||'Email belum ditambahkan';$('avatar').textContent=name.charAt(0).toUpperCase();$('securityEmail').textContent=email||'Email belum ditambahkan';
+ try{localStorage.setItem('bnzee_profile',JSON.stringify({name,email}))}catch(e){}
+ closeEdit();toast('Profil berhasil diperbarui');
+}
+function saveAddress(){
+ const data={recipient:$('recipient').value.trim(),phone:$('phone').value.trim(),address:$('addressText').value.trim()};
+ if(!data.recipient||!data.phone||!data.address){toast('Lengkapi semua data alamat');return}
+ try{localStorage.setItem('bnzee_address',JSON.stringify(data))}catch(e){}
+ $('addressSaved').textContent='✓ Alamat tersimpan di perangkat ini.';toast('Alamat berhasil disimpan');
+}
+function logout(){if(confirm('Yakin ingin keluar dari tampilan akun?')){toast('Tombol logout demo. Hubungkan ke sistem login untuk logout asli.');}}
+try{
+ const p=JSON.parse(localStorage.getItem('bnzee_profile')||'null');
+ if(p){if(p.name){$('displayName').textContent=p.name;$('avatar').textContent=p.name.charAt(0).toUpperCase()}if(p.email){$('displayEmail').textContent=p.email;$('securityEmail').textContent=p.email}}
+ const a=JSON.parse(localStorage.getItem('bnzee_address')||'null');
+ if(a){$('recipient').value=a.recipient||'';$('phone').value=a.phone||'';$('addressText').value=a.address||'';$('addressSaved').textContent='Alamat tersimpan di perangkat ini.'}
+}catch(e){}
+</script>
+</body></html>w
