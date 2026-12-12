@@ -3,12 +3,64 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Akun Saya | BNZEE MARKET</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="/assets/css/shop.css"></head>
+<link rel="stylesheet" href="/assets/css/shop.css">
+<style>
+.pf{display:grid;gap:16px;max-width:640px;margin:16px 0 32px}.pf .box{display:grid;gap:10px}.pf h2{font-size:18px}
+.fm{display:grid;gap:10px}.fm label{font-size:13px;font-weight:600;display:grid;gap:4px}
+.fm input{padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit;width:100%}
+.fm input:disabled{opacity:.6}.fm .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fm .chk{display:flex;align-items:center;gap:8px;font-weight:400}.fm .chk input{width:auto}
+.av{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.pic{width:72px;height:72px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:28px;font-weight:800;color:var(--mu);overflow:hidden;border:1px solid var(--ln)}
+.pic img{width:100%;height:100%;object-fit:cover}
+.msg{min-height:1.3em;font-size:14px}.msg.ok{color:var(--ac)}.msg.err{color:#d92d20}
+.ad{border:1px solid var(--ln);border-radius:10px;padding:12px;background:var(--bg);display:grid;gap:2px}
+.ad .r2{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.ad button{padding:6px 12px;border-radius:8px;border:1px solid var(--ln);background:var(--sf)}
+.def{color:var(--ac);font-size:12px;font-weight:700}.dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}.dl dt{color:var(--mu)}.dl dd{margin:0}
+</style></head>
 <body><div id="app-header"></div>
 <main class="w">
 <h1>Akun saya</h1>
-<div class="box" id="me" style="max-width:480px;margin-top:16px">Memuat...</div>
-</main>
+<div class="pf">
+
+<section class="box" id="s-info"><h2>Informasi akun</h2>
+ <div class="av"><div class="pic" id="pic"></div>
+  <div><label class="btn ghost" for="avfile" style="cursor:pointer">Ganti foto</label><input id="avfile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+  <div class="mt">JPG, PNG, atau WebP, maksimal 1 MB.</div><div class="msg" id="av-msg" role="status"></div></div></div>
+ <form class="fm" id="info-form" novalidate>
+  <label>Nama lengkap<input id="f-name" autocomplete="name" maxlength="80" required></label>
+  <label>Nomor telepon<input id="f-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="08123456789"></label>
+  <label>Email<input id="f-email" disabled></label>
+  <button class="btn" type="submit">Simpan perubahan</button><div class="msg" id="info-msg" role="status"></div>
+ </form></section>
+
+<section class="box" id="s-addr"><h2>Alamat pengiriman</h2>
+ <div id="addr-list" style="display:grid;gap:10px"></div>
+ <details><summary class="btn ghost" style="list-style:none;cursor:pointer">+ Tambah alamat</summary>
+ <form class="fm" id="addr-form" novalidate style="margin-top:12px">
+  <div class="two"><label>Nama penerima<input name="recipient" autocomplete="name" required></label><label>Telepon penerima<input name="phone" type="tel" inputmode="tel" required></label></div>
+  <label>Alamat lengkap (jalan, nomor, RT/RW)<input name="street" autocomplete="street-address" required></label>
+  <div class="two"><label>Kota/Kabupaten<input name="city" required></label><label>Provinsi<input name="province" required></label></div>
+  <label>Kode pos<input name="postal_code" inputmode="numeric" maxlength="5" required></label>
+  <label class="chk"><input type="checkbox" name="is_default"> Jadikan alamat utama</label>
+  <button class="btn" type="submit">Simpan alamat</button><div class="msg" id="addr-msg" role="status"></div>
+ </form></details></section>
+
+<section class="box" id="s-pw"><h2>Ganti password</h2>
+ <form class="fm" id="pw-form" novalidate>
+  <label>Password saat ini<input name="cur" type="password" autocomplete="current-password" required></label>
+  <label>Password baru (min. 8 karakter)<input name="nw" type="password" autocomplete="new-password" required></label>
+  <label>Ulangi password baru<input name="cf" type="password" autocomplete="new-password" required></label>
+  <button class="btn" type="submit">Ganti password</button><div class="msg" id="pw-msg" role="status"></div>
+ </form></section>
+
+<section class="box" id="s-act"><h2>Aktivitas akun</h2><dl class="dl" id="act">Memuat...</dl>
+ <a class="btn ghost" href="/pages/orders.html">Lihat riwayat pesanan</a></section>
+
+<section class="box" id="s-set"><h2>Pengaturan akun</h2>
+ <div class="acts"><button class="btn" id="out">Keluar</button><button class="btn ghost" id="out-all">Keluar dari semua perangkat</button></div>
+ <p class="mt">Ingin menghapus akun? Hubungi kami lewat halaman kontak.</p></section>
+</div></main>
 <div id="app-footer"></div><div id="app-nav"></div><div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/assets/js/supabase.js"></script>
@@ -18,15 +70,95 @@
 <script src="/assets/js/auth.js"></script>
 <script>
 renderShell();
-const ROLE = { customer: "Pembeli", seller: "Penjual", admin: "Admin" };
+let me, user, uid;
+const PH = /^[0-9+]{8,16}$/, tgl = (d) => d ? new Date(d).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "-";
+function drawPic() { $("pic").innerHTML = safeUrl(me.avatar_url) ? '<img src="' + esc(me.avatar_url) + '" alt="Foto profil">' : esc((me.full_name || "?").charAt(0).toUpperCase()); }
+
 (async () => {
-  const p = await getProfile();
-  if (!p) { location.replace("/pages/login.html"); return; }
-  $("me").innerHTML =
-    '<strong>' + esc(p.full_name) + '</strong>' +
-    '<p class="mt">' + esc(p.email) + '</p>' +
-    '<p class="mt">Peran: <b>' + esc(ROLE[p.role] || p.role) + '</b></p>' +
-    '<div class="acts" style="margin-top:12px"><a class="btn ghost" href="/pages/catalog.html">Lanjut belanja</a><button class="btn" id="out">Keluar</button></div>';
-  $("out").addEventListener("click", logout);
+  const r = await db.auth.getUser(); user = r.data.user;
+  if (!user) return location.replace("/pages/login.html");
+  uid = user.id; me = await getProfile();
+  if (!me) return location.replace("/pages/login.html");
+  $("f-name").value = me.full_name; $("f-phone").value = me.phone || ""; $("f-email").value = user.email; drawPic();
+  loadAddr(); drawAct();
 })();
+
+$("avfile").addEventListener("change", async (e) => {
+  const f = e.target.files[0], m = $("av-msg"); if (!f) return;
+  const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[f.type];
+  if (!ext) return say(m, "Format harus JPG, PNG, atau WebP.", false);
+  if (f.size > 1048576) return say(m, "Ukuran maksimal 1 MB.", false);
+  say(m, "Mengunggah...", true);
+  const path = uid + "/avatar-" + Date.now() + "." + ext;
+  const up = await db.storage.from("avatars").upload(path, f, { contentType: f.type });
+  if (up.error) return say(m, "Gagal mengunggah. Coba lagi.", false);
+  const url = db.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+  const r = await db.from("profiles").update({ avatar_url: url }).eq("id", uid);
+  if (r.error) return say(m, "Gagal menyimpan foto.", false);
+  const old = me.avatar_url; me.avatar_url = url; drawPic();
+  if (old) { const i = old.indexOf("/avatars/"); if (i > -1) db.storage.from("avatars").remove([decodeURIComponent(old.slice(i + 9))]); }
+  say(m, "Foto diperbarui.", true);
+});
+
+$("info-form").addEventListener("submit", async (e) => {
+  e.preventDefault(); const m = $("info-msg"), name = $("f-name").value.trim(), ph = $("f-phone").value.trim();
+  if (name.length < 2) return say(m, "Nama minimal 2 karakter.", false);
+  if (ph && !PH.test(ph)) return say(m, "Telepon hanya angka (8-16 digit), boleh diawali +.", false);
+  const r = await db.from("profiles").update({ full_name: name, phone: ph || null }).eq("id", uid);
+  if (r.error) return say(m, "Gagal menyimpan. Coba lagi.", false);
+  me.full_name = name; drawPic(); say(m, "Perubahan tersimpan.", true);
+});
+
+async function loadAddr() {
+  const { data, error } = await db.from("addresses").select("*").order("is_default", { ascending: false });
+  const box = $("addr-list");
+  if (error) { box.innerHTML = '<p class="mt">Alamat belum bisa dimuat.</p>'; return; }
+  box.innerHTML = data.length ? data.map((a) => '<div class="ad">' + (a.is_default ? '<span class="def">ALAMAT UTAMA</span>' : '') +
+    '<b>' + esc(a.recipient) + '</b><span class="mt">' + esc(a.phone) + '</span><span>' + esc(a.street) + ', ' + esc(a.city) + ', ' + esc(a.province) + ' ' + esc(a.postal_code) + '</span>' +
+    '<div class="r2">' + (a.is_default ? '' : '<button data-act="def" data-id="' + a.id + '">Jadikan utama</button>') + '<button data-act="del" data-id="' + a.id + '">Hapus</button></div></div>').join("")
+    : '<p class="mt">Belum ada alamat. Tambahkan alamat untuk mempercepat checkout.</p>';
+}
+$("addr-list").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  if (b.dataset.act === "del") { if (!confirm("Hapus alamat ini?")) return; await db.from("addresses").delete().eq("id", b.dataset.id); }
+  else { await db.from("addresses").update({ is_default: false }).eq("user_id", uid); await db.from("addresses").update({ is_default: true }).eq("id", b.dataset.id); }
+  loadAddr();
+});
+$("addr-form").addEventListener("submit", async (e) => {
+  e.preventDefault(); const f = e.target, m = $("addr-msg"), v = (n) => f.elements[n].value.trim();
+  const row = { user_id: uid, recipient: v("recipient"), phone: v("phone"), street: v("street"), city: v("city"), province: v("province"), postal_code: v("postal_code") };
+  if (Object.values(row).some((x) => !x)) return say(m, "Lengkapi semua kolom.", false);
+  if (!PH.test(row.phone)) return say(m, "Telepon penerima tidak valid.", false);
+  if (!/^[0-9]{5}$/.test(row.postal_code)) return say(m, "Kode pos harus 5 angka.", false);
+  const { count } = await db.from("addresses").select("id", { count: "exact", head: true });
+  row.is_default = f.elements.is_default.checked || !count;
+  if (row.is_default) await db.from("addresses").update({ is_default: false }).eq("user_id", uid);
+  const r = await db.from("addresses").insert(row);
+  if (r.error) return say(m, "Gagal menyimpan alamat.", false);
+  f.reset(); say(m, "Alamat tersimpan.", true); loadAddr();
+});
+
+$("pw-form").addEventListener("submit", async (e) => {
+  e.preventDefault(); const f = e.target, m = $("pw-msg"), cur = f.elements.cur.value, nw = f.elements.nw.value, cf = f.elements.cf.value;
+  if (nw.length < 8) return say(m, "Password baru minimal 8 karakter.", false);
+  if (nw !== cf) return say(m, "Konfirmasi password tidak sama.", false);
+  if (nw === cur) return say(m, "Password baru harus berbeda.", false);
+  say(m, "Memproses...", true);
+  const s = await db.auth.signInWithPassword({ email: user.email, password: cur });
+  if (s.error) return say(m, "Password saat ini salah.", false);
+  const r = await db.auth.updateUser({ password: nw });
+  if (r.error) return say(m, "Gagal mengganti password. Coba lagi.", false);
+  f.reset(); say(m, "Password berhasil diganti.", true);
+});
+
+async function drawAct() {
+  const w = await db.from("wishlists").select("product_id", { count: "exact", head: true });
+  const c = await db.from("cart_items").select("quantity");
+  const n = (c.data || []).reduce((a, r) => a + r.quantity, 0);
+  $("act").innerHTML = '<dt>Akun dibuat</dt><dd>' + tgl(user.created_at) + '</dd><dt>Terakhir masuk</dt><dd>' + tgl(user.last_sign_in_at) +
+    '</dd><dt>Isi keranjang</dt><dd>' + n + ' barang</dd><dt>Wishlist</dt><dd>' + (w.count || 0) + ' produk</dd>';
+}
+
+$("out").addEventListener("click", logout);
+$("out-all").addEventListener("click", async () => { await db.auth.signOut({ scope: "global" }); location.replace("/pages/login.html"); });
 </script></body></html>
