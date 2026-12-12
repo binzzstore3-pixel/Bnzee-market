@@ -13,12 +13,12 @@
 <main class="w" id="home">
  <section class="hero">
   <h1>One Market, Unlimited Possibilities.</h1>
-  <p>Belanja dari ribuan toko, atau buka tokomu sendiri dan mulai berjualan hari ini.</p>
+  <p>Belanja produk pilihan dengan pembayaran aman dan pengiriman yang bisa dilacak.</p>
   <div><a class="btn" href="#terlaris">Mulai belanja</a><a class="btn alt" href="#aman">Cara belanja aman</a></div>
  </section>
 
  <section class="trust" aria-label="Jaminan belanja">
- <div class="tr"><i>✔</i><div><b>Toko terverifikasi</b><span>Setiap penjual diperiksa admin</span></div></div>
+ <div class="tr"><i>✔</i><div><b>Toko resmi</b><span>Dikelola langsung oleh pemilik</span></div></div>
  <div class="tr"><i>🔒</i><div><b>Pembayaran aman</b><span>Dikonfirmasi payment gateway resmi</span></div></div>
  <div class="tr"><i>⇄</i><div><b>Pengembalian dana</b><span>Sesuai kebijakan yang jelas</span></div></div>
  <div class="tr"><i>➤</i><div><b>Lacak pesanan</b><span>Nomor resi dan status real-time</span></div></div>
@@ -42,7 +42,7 @@
   </div>
  </section>
 
- <section class="sec" id="s-stores" hidden><div class="hd"><h2>Toko di BNZEE MARKET</h2></div><div class="row" id="stores"></div></section>
+ 
  <section class="sec" id="s-rev" hidden><div class="hd"><h2>Kata pelanggan</h2></div><div class="row" id="rev"></div></section>
 </main>
 <div id="app-footer"></div>
@@ -89,15 +89,6 @@ load("g-new", () => fetchProducts({ sort: "terbaru", size: 5 }).then((r) => r.it
   } catch (e) {}
 })();
 
-(async () => { // Toko aktif
-  try {
-    const { data } = await db.from("stores").select("name,slug,city").eq("status", "active").order("created_at", { ascending: false }).limit(4);
-    if (!data || !data.length) return;
-    $("stores").innerHTML = data.map((s) => `<a class="box" href="/pages/catalog.html?store=${esc(s.slug)}"><strong>${esc(s.name)} <span class="vf">✔</span></strong><span class="mt">${esc(s.city || "Toko terverifikasi")}</span></a>`).join("");
-    $("s-stores").hidden = false;
-  } catch (e) {}
-})();
-
 (async () => { // Ulasan asli (bagian ini tersembunyi sampai ada ulasan)
   try {
     const { data } = await db.from("product_reviews").select("rating,comment,buyer_name").not("comment", "is", null).order("rating", { ascending: false }).order("created_at", { ascending: false }).limit(3);
@@ -108,4 +99,4 @@ load("g-new", () => fetchProducts({ sort: "terbaru", size: 5 }).then((r) => r.it
 })();
 </script>
 </body>
-</html>
+</html>a
