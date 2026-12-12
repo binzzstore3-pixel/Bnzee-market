@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Detail Produk | BNZEE MARKET</title>
+<meta name="description" id="md" content="Detail produk di BNZEE MARKET.">
+<link rel="stylesheet" href="/assets/css/shop.css"></head>
+<body><div id="app-header"></div>
+<main class="w" id="pd">
+ <div class="pgrid"><div><div class="gal sk" id="gal"></div><div class="thumbs" id="thumbs"></div></div><div class="info" id="info"><div class="sk l"></div><div class="sk l s"></div></div></div>
+ <section class="sec" id="s-desc" hidden><h2>Deskripsi</h2><p class="desc" id="desc"></p></section>
+ <section class="sec" id="s-rev" hidden><h2>Ulasan</h2><div id="revs"></div></section>
+ <section class="sec" id="s-sim" hidden><h2>Produk serupa</h2><div class="grid" id="sim"></div></section>
+</main>
+<div id="app-footer"></div><div id="app-nav"></div><div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/assets/js/supabase.js"></script>
+<script src="/assets/js/ui.js"></script>
+<script src="/assets/js/products.js"></script>
+<script src="/assets/js/cart.js"></script>
+<script>
+renderShell(); bindCardActions();
+const pid = new URLSearchParams(location.search).get("id");
+const stars = (n) => "★".repeat(n) + "☆".repeat(5 - n);
+function missing() { $("pd").innerHTML = emptyState("Produk tidak ditemukan", "Produk mungkin sudah dihapus atau belum tersedia.", "/pages/catalog.html", "Lihat semua produk"); document.title = "Produk tidak ditemukan | BNZEE MARKET"; }
+(async () => {
+  if (!/^[0-9a-f-]{36}$/i.test(pid || "")) return missing();
+  try {
+    const [p, flash] = await Promise.all([fetchProduct(pid), fetchProductFlash(pid)]);
+    if (!p) return missing();
+    show(p, flash);
+    fetchReviews(pid).then((r) => { if (!r.length) { $("revs").innerHTML = '<p class="mt">Belum ada ulasan. Ulasan hanya dari pembeli yang pesanannya sudah diterima.</p>'; }
+      else $("revs").innerHTML = r.map((x) => '<div class="rv"><span class="st">' + stars(x.rating) + '</span> <b>' + esc(x.buyer_name) + '</b> <span class="mt">' + new Date(x.created_at).toLocaleDateString("id-ID") + '</span>' + (x.comment ? '<p>' + esc(x.comment) + '</p>' : '') + '</div>').join("");
+      $("s-rev").hidden = false; });
+    fetchSimilar(p.category_id, p.id).then((s) => { if (s.length) { $("sim").innerHTML = s.map(productCard).join(""); $("s-sim").hidden = false; markWishlist(); } });
+  } catch (e) { $("pd").innerHTML = errorState("rt"); $("rt").onclick = () => location.reload(); }
+})();
+
+async function show(p, flash) {
+  const imgs = (p.images || []).slice().sort((a, b) => a.position - b.position).map((i) => safeUrl(i.url)).filter(Boolean);
+  const base = flash ? flash.sale_price : p.price, old = flash ? p.price : p.compare_price;
+  let v = null, qty = 1, cur = 0, wished = (await getWishlistIds()).includes(p.id);
+  document.title = p.name + " | BNZEE MARKET";
+  $("md").content = (p.description || p.name).slice(0, 150);
+  const ld = document.createElement("script"); ld.type = "application/ld+json";
+  ld.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "Product", name: p.name, description: (p.description || "").slice(0, 300), image: imgs,
+    offers: { "@type": "Offer", priceCurrency: "IDR", price: base, availability: p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" } });
+  document.head.appendChild(ld);
+  if (p.description) { $("desc").textContent = p.description; $("s-desc").hidden = false; }
+
+  function gallery() {
+    const g = $("gal"); g.classList.remove("sk");
+    g.innerHTML = imgs.length ? '<img src="' + esc(imgs[cur]) + '" alt="' + esc(p.name) + '">' : '<span class="ph">' + esc(p.name.charAt(0)) + '</span>';
+    $("thumbs").innerHTML = imgs.length > 1 ? imgs.map((u, i) => '<button class="' + (i === cur ? "on" : "") + '" data-i="' + i + '" aria-label="Foto ' + (i + 1) + '"><img src="' + esc(u) + '" alt=""></button>').join("") : "";
+  }
+  function draw() {
+    const own = v && v.price != null, price = own ? v.price : base, strike = !own && old && old > base ? old : null;
+    const stock = v ? v.stock : p.stock, max = Math.max(1, Math.min(stock, 99)); qty = Math.min(qty, max);
+    const needV = p.variants.length && !v;
+    $("info").innerHTML =
+      '<h1>' + esc(p.name) + '</h1>' +
+      '<div class="mt">' + (p.rating_count ? '<span class="st">★ ' + Number(p.rating_avg).toFixed(1) + '</span> (' + p.rating_count + ' ulasan)' : 'Belum ada ulasan') + (p.sold_count ? ' · ' + p.sold_count + ' terjual' : '') + '</div>' +
+      '<div><span class="price">' + rp(price) + '</span> ' + (strike ? '<span class="old">' + rp(strike) + '</span>' : '') + (flash && !own ? ' <span class="tag" style="position:static">Flash Sale</span>' : '') + '</div>' +
+      (p.variants.length ? '<div class="opts" role="group" aria-label="Pilih varian">' + p.variants.map((x) => '<button data-v="' + x.id + '" class="' + (v && v.id === x.id ? "on" : "") + '"' + (x.stock <= 0 ? " disabled" : "") + '>' + esc(x.name) + '</button>').join("") + '</div>' : '') +
+      '<div class="mt">' + (stock > 0 && !needV ? 'Stok: ' + stock : needV ? 'Pilih varian untuk melihat stok' : '<b>Stok habis</b>') + '</div>' +
+      '<div class="qty"><button id="mn" aria-label="Kurangi">−</button><input id="qty" type="number" min="1" max="' + max + '" value="' + qty + '" aria-label="Jumlah"><button id="pl" aria-label="Tambah">+</button></div>' +
+      '<div class="acts"><button class="btn" id="addc"' + (stock <= 0 && !needV ? " disabled" : "") + '>Tambah ke keranjang</button><button class="btn ghost" id="wlb" aria-pressed="' + wished + '">' + (wished ? "♥ Tersimpan" : "♡ Simpan") + '</button></div>' +
+      '<a class="box" href="/pages/catalog.html?store=' + esc(p.store.slug) + '"><strong>' + esc(p.store.name) + ' <span class="vf">✔</span></strong><span class="mt">Toko terverifikasi' + (p.store.city ? ' · ' + esc(p.store.city) : '') + '</span></a>';
+  }
+  gallery(); draw();
+  $("thumbs").addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) { cur = +b.dataset.i; gallery(); } });
+  $("info").addEventListener("click", async (e) => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.v) { v = p.variants.find((x) => x.id === t.dataset.v); qty = 1; draw(); }
+    else if (t.id === "mn") { qty = Math.max(1, qty - 1); draw(); }
+    else if (t.id === "pl") { qty += 1; draw(); }
+    else if (t.id === "wlb") { const r = await toggleWishlist(p.id); if (!r.needLogin) { wished = r.on; draw(); } }
+    else if (t.id === "addc") {
+      if (p.variants.length && !v) return toast("Pilih varian dulu");
+      t.disabled = true; const r = await addToCart(p.id, v ? v.id : null, qty); t.disabled = false;
+      if (r.ok) toast("Ditambahkan ke keranjang"); else if (r.error) toast(r.error);
+    }
+  });
+  $("info").addEventListener("change", (e) => { if (e.target.id === "qty") { qty = Math.max(1, Math.floor(Number(e.target.value)) || 1); draw(); } });
+}
+</script></body></html>

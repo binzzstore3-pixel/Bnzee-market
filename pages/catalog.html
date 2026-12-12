@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Katalog Produk | BNZEE MARKET</title>
+<meta name="description" content="Jelajahi semua produk di BNZEE MARKET. Filter berdasarkan kategori, harga, dan rating.">
+<link rel="stylesheet" href="/assets/css/shop.css"></head>
+<body><div id="app-header"></div>
+<main class="w">
+<h1 id="ct">Semua produk</h1>
+<form class="flt" id="flt">
+ <select name="cat" aria-label="Kategori"><option value="">Semua kategori</option></select>
+ <input name="min" type="number" min="0" inputmode="numeric" placeholder="Harga min" aria-label="Harga minimum">
+ <input name="max" type="number" min="0" inputmode="numeric" placeholder="Harga maks" aria-label="Harga maksimum">
+ <select name="rating" aria-label="Rating"><option value="">Semua rating</option><option value="4">4 ke atas</option><option value="3">3 ke atas</option></select>
+ <select name="sort" aria-label="Urutkan"><option value="terbaru">Terbaru</option><option value="terlaris">Terlaris</option><option value="termurah">Harga termurah</option><option value="termahal">Harga termahal</option><option value="rating">Rating tertinggi</option></select>
+ <button class="btn" type="submit">Terapkan</button>
+</form>
+<p class="mt" id="count" role="status"></p>
+<div class="grid" id="grid"></div>
+<button class="btn more" id="more" hidden>Muat lebih banyak</button>
+</main>
+<div id="app-footer"></div><div id="app-nav"></div><div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/assets/js/supabase.js"></script>
+<script src="/assets/js/ui.js"></script>
+<script src="/assets/js/products.js"></script>
+<script src="/assets/js/cart.js"></script>
+<script>
+renderShell(); bindCardActions();
+const P = new URLSearchParams(location.search); let page = 1; const F = $("flt");
+["min", "max", "rating", "sort"].forEach((k) => { if (P.get(k)) F.elements[k].value = P.get(k); });
+db.from("categories").select("name,slug").order("name").then(({ data }) => {
+  (data || []).forEach((c) => F.elements.cat.add(new Option(c.name, c.slug)));
+  if (P.get("cat")) F.elements.cat.value = P.get("cat");
+});
+const num = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.floor(n) : undefined; };
+async function run(reset) {
+  const g = $("grid");
+  if (reset) { page = 1; g.innerHTML = skeletonCards(10); }
+  $("more").hidden = true;
+  try {
+    const { items, total } = await fetchProducts({ q: P.get("q") || undefined, cat: P.get("cat") || undefined, store: P.get("store") || undefined,
+      min: num(P.get("min")), max: num(P.get("max")), rating: num(P.get("rating")), sort: P.get("sort") || "terbaru", page, size: 20 });
+    if (reset) g.innerHTML = "";
+    if (!items.length && reset) { g.innerHTML = emptyState("Produk tidak ditemukan", "Coba kata kunci lain atau longgarkan filter.", "/pages/catalog.html", "Hapus filter"); $("count").textContent = ""; return; }
+    g.insertAdjacentHTML("beforeend", items.map(productCard).join(""));
+    $("count").textContent = total + " produk";
+    $("more").hidden = page * 20 >= total;
+    if (P.get("store") && items[0]) $("ct").textContent = "Produk dari " + items[0].store.name;
+    else if (P.get("q")) $("ct").textContent = 'Hasil untuk "' + P.get("q") + '"';
+    markWishlist();
+  } catch (e) {
+    if (!reset) { page--; toast("Gagal memuat. Coba lagi."); $("more").hidden = false; return; }
+    g.innerHTML = errorState("rt"); $("rt").onclick = () => run(true);
+  }
+}
+F.addEventListener("submit", (e) => {
+  e.preventDefault();
+  ["cat", "min", "max", "rating", "sort"].forEach((k) => { const v = F.elements[k].value; v ? P.set(k, v) : P.delete(k); });
+  history.replaceState(null, "", "?" + P.toString()); run(true);
+});
+$("more").onclick = () => { page++; run(false); };
+run(true);
+</script></body></html>

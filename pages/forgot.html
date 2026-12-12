@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lupa password | BNZEE MARKET</title><link rel="stylesheet" href="../assets/css/auth.css"></head>
+<body><div class="split"><aside class="side"><a class="logo" href="../index.html">BNZEE<b> MARKET</b></a><h2>Belanja dan berjualan dengan tenang.</h2><ul><li>Password diamankan dengan hashing, tidak pernah disimpan sebagai teks biasa.</li><li>Verifikasi email melindungi akunmu dari penyalahgunaan.</li><li>Pembayaran diproses lewat payment gateway resmi.</li></ul><p>One Market, Unlimited Possibilities.</p></aside><main class="card">
+<a class="logo" href="../index.html">BNZEE<b> MARKET</b></a>
+<h1>Lupa password</h1><p class="sub">Kami kirim tautan reset ke emailmu.</p>
+<form id="forgot-form" novalidate><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required>
+<button type="submit">Lupa password</button><div class="msg" role="status"></div></form>
+<p class="alt"><a href="login.html">Kembali ke masuk</a></p></main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../assets/js/supabase.js"></script><script src="../assets/js/auth.js"></script>
+<script>bindForm("forgot-form","forgot");</script></body></html>
