@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Akun Saya | BNZEE MARKET</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/assets/css/shop.css"></head>
+<body><div id="app-header"></div>
+<main class="w">
+<h1>Akun saya</h1>
+<div class="box" id="me" style="max-width:480px;margin-top:16px">Memuat...</div>
+</main>
+<div id="app-footer"></div><div id="app-nav"></div><div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/assets/js/supabase.js"></script>
+<script src="/assets/js/ui.js"></script>
+<script src="/assets/js/products.js"></script>
+<script src="/assets/js/cart.js"></script>
+<script src="/assets/js/auth.js"></script>
+<script>
+renderShell();
+const ROLE = { customer: "Pembeli", seller: "Penjual", admin: "Admin" };
+(async () => {
+  const p = await getProfile();
+  if (!p) { location.replace("/pages/login.html"); return; }
+  $("me").innerHTML =
+    '<strong>' + esc(p.full_name) + '</strong>' +
+    '<p class="mt">' + esc(p.email) + '</p>' +
+    '<p class="mt">Peran: <b>' + esc(ROLE[p.role] || p.role) + '</b></p>' +
+    '<div class="acts" style="margin-top:12px"><a class="btn ghost" href="/pages/catalog.html">Lanjut belanja</a><button class="btn" id="out">Keluar</button></div>';
+  $("out").addEventListener("click", logout);
+})();
+</script></body></html>
