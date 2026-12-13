@@ -25,6 +25,9 @@ module.exports = async (req, res) => {
     const pend = await rest("payments?order_id=eq." + orderId + "&status=eq.pending&snap_token=not.is.null&order=created_at.desc&limit=1&select=snap_token,redirect_url");
     if (pend && pend[0]) return res.status(200).json({ token: pend[0].snap_token, redirect_url: pend[0].redirect_url });
 
+    const tries = await rest("payments?order_id=eq." + orderId + "&select=id&limit=12");
+    if (tries && tries.length >= 10) return res.status(429).json({ error: "Terlalu banyak percobaan pembayaran untuk pesanan ini. Hubungi kami." });
+
     const created = await rest("payments", { method: "POST", prefer: "return=representation",
       body: { order_id: orderId, provider: "midtrans", amount: order.total, status: "pending" } });
     const payment = created[0];
@@ -60,4 +63,4 @@ module.exports = async (req, res) => {
     if (String(e.message).startsWith("CONFIG")) return res.status(500).json({ error: "Konfigurasi pembayaran di server belum lengkap" });
     return res.status(500).json({ error: "Terjadi kesalahan di server" });
   }
-};
+};a
