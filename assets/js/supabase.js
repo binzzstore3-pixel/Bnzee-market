@@ -1,34 +1,3 @@
-// Pembantu akses Supabase dari server. Kunci rahasia HANYA dibaca dari environment variable Vercel.
-const BASE = process.env.SUPABASE_URL="https://bxjlbrntzdixyvxfwazw.supabase.co";
-const SECRET = process.env.SUPABASE_SECRET_KEY;
-const PUBLISHABLE = process.env.SUPABASE_PUBLISHABLE_KEY;
-
-// Kunci baru (sb_secret_...) dikirim di header apikey saja; kunci lama (JWT) juga dikirim sebagai Bearer.
-function adminHeaders(extra) {
-  const h = { apikey: SECRET, "Content-Type": "application/json", ...(extra || {}) };
-  if (SECRET && SECRET.startsWith("eyJ")) h.Authorization = "Bearer " + SECRET;
-  return h;
-}
-async function call(path, opts) {
-  const o = opts || {};
-  const r = await fetch(BASE + "/rest/v1/" + path, {
-    method: o.method || "GET",
-    headers: adminHeaders(o.prefer ? { Prefer: o.prefer } : null),
-    body: o.body ? JSON.stringify(o.body) : undefined,
-  });
-  const t = await r.text();
-  if (!r.ok) throw new Error("Supabase " + r.status + ": " + t.slice(0, 300));
-  return t ? JSON.parse(t) : null;
-}
-const rest = (path, opts) => call(path, opts);
-const rpc = (name, args) => call("rpc/" + name, { method: "POST", body: args || {} });
-
-// Memastikan pemanggil benar-benar pengguna yang sedang masuk (token sesi dari browser).
-async function getUser(authHeader) {
-  if (!authHeader || !authHeader.startsWith("Bearer ")) return null;
-  const r = await fetch(BASE + "/auth/v1/user", { headers: { apikey: PUBLISHABLE || SECRET, Authorization: authHeader } });
-  if (!r.ok) return null;
-  const u = await r.json();
-  return u && u.id ? u : null;
-}
-module.exports = { rest, rpc, getUser };
+const SUPABASE_URL = "https://bxjlbrntzdixyvxfwazw.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_P4Oo8tIHtkthiberWTEFTQ_yV6ej3ox";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
