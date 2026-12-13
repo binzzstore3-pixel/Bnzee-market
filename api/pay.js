@@ -60,4 +60,4 @@ module.exports = async (req, res) => {
     if (String(e.message).startsWith("CONFIG")) return res.status(500).json({ error: "Konfigurasi pembayaran di server belum lengkap" });
     return res.status(500).json({ error: "Terjadi kesalahan di server" });
   }
-};a
+};
