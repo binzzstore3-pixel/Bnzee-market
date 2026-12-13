@@ -39,7 +39,7 @@ function bindCardActions() {
   });
 }
 
-const HEADER_HTML = "<header><div class=\"w\">\n <div class=\"bar\">\n  <a class=\"logo\" href=\"/index.html\">BNZEE<b> MARKET</b></a>\n  <div class=\"search\"><input id=\"q\" type=\"search\" placeholder=\"Cari produk, toko, atau kategori\" autocomplete=\"off\" aria-label=\"Cari produk\"><div id=\"sug\"></div></div>\n  <a class=\"ib\" href=\"/pages/cart.html\">Keranjang <span id=\"n2\">0</span></a><button class=\"ib\" id=\"th\" aria-label=\"Ganti tema\">Tema</button>\n  <a class=\"ib\" id=\"acc\" href=\"/pages/login.html\">Masuk</a>\n </div>\n <nav class=\"cats\" id=\"cats\" aria-label=\"Kategori\"></nav>\n</div></header>";
+const HEADER_HTML = "<header><div class=\"w\">\n <div class=\"bar\">\n  <a class=\"logo\" href=\"/index.html\">BNZEE<b> MARKET</b></a>\n  <div class=\"search\"><input id=\"q\" type=\"search\" placeholder=\"Cari produk, toko, atau kategori\" autocomplete=\"off\" aria-label=\"Cari produk\"><div id=\"sug\"></div></div>\n  <a class=\"ib\" id=\"bell\" href=\"/pages/notifications.html\" aria-label=\"Notifikasi\" hidden>🔔<span id=\"nb\"></span></a><a class=\"ib\" href=\"/pages/cart.html\">Keranjang <span id=\"n2\">0</span></a><button class=\"ib\" id=\"th\" aria-label=\"Ganti tema\">Tema</button>\n  <a class=\"ib\" id=\"acc\" href=\"/pages/login.html\">Masuk</a>\n </div>\n <nav class=\"cats\" id=\"cats\" aria-label=\"Kategori\"></nav>\n</div></header>";
 const FOOTER_HTML = "<footer><div class=\"w\">\n <div class=\"row\">\n  <div><strong>BNZEE MARKET</strong><br>One Market, Unlimited Possibilities.<br><br><span id=\"ct\"></span></div>\n  <div><strong>Belanja</strong><a href=\"/pages/help.html\">Pusat bantuan</a><a href=\"/pages/help.html#cara-memesan\">Cara memesan</a><a href=\"/pages/orders.html\">Pelacakan pesanan</a></div>\n  \n  <div><strong>Perusahaan</strong><a href=\"/pages/about.html\">Tentang kami</a><a href=\"/pages/contact.html\">Hubungi kami</a><a href=\"/pages/privacy.html\">Kebijakan privasi</a><a href=\"/pages/terms.html\">Syarat dan ketentuan</a></div>\n </div>\n <strong>Metode pembayaran</strong><div class=\"chips\"><span>QRIS</span><span>Transfer bank</span><span>Virtual Account</span><span>E-Wallet</span></div>\n <div>© 2026 BNZEE MARKET. Seluruh hak dilindungi.</div>\n</div></footer>";
 const NAV_HTML = "<nav class=\"bn\" aria-label=\"Navigasi utama\">\n <a class=\"on\" href=\"/index.html\"><i>⌂</i>Home</a><a href=\"/pages/catalog.html\"><i>▦</i>Kategori</a>\n <a href=\"/pages/cart.html\"><i>🛒</i>Keranjang<span id=\"n\">0</span></a><a href=\"/pages/orders.html\"><i>▤</i>Pesanan</a><a id=\"pf\" href=\"/pages/login.html\"><i>◉</i>Profil</a>\n</nav>";
 
@@ -83,6 +83,29 @@ async function renderShell() {
   });
   if (await getUserId()) {
     $("acc").textContent = "Akun"; $("acc").href = "/pages/profile.html"; $("pf").href = "/pages/profile.html";
-    refreshCartCount();
+    refreshCartCount(); initBell();
   }
-}a
+}
+
+// ===== PWA dan notifikasi =====
+(function () {
+  if (!document.querySelector('link[rel="manifest"]')) {
+    const l = document.createElement("link"); l.rel = "manifest"; l.href = "/manifest.json"; document.head.appendChild(l);
+  }
+  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); window.__installEvt = e; const b = document.getElementById("install"); if (b) b.hidden = false; });
+})();
+function setBell(n) {
+  const b = $("bell"), c = $("nb"); if (!b) return;
+  b.hidden = false; c.textContent = n > 0 ? " " + (n > 99 ? "99+" : n) : "";
+}
+async function initBell() {
+  const uid = await getUserId(); if (!uid || !$("bell")) return;
+  let n = 0;
+  const r = await db.from("notifications").select("id", { count: "exact", head: true }).eq("read", false);
+  n = r.count || 0; setBell(n);
+  try {
+    db.channel("notif-" + uid).on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: "user_id=eq." + uid },
+      (p) => { n++; setBell(n); if (p.new && p.new.title) toast(p.new.title); }).subscribe();
+  } catch (e) {}
+    }
