@@ -7,8 +7,9 @@ const ORDER_LIFETIME_MS = 24 * 3600 * 1000;
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ error: "Metode tidak didukung" });
   try {
+    if (!process.env.MIDTRANS_SERVER_KEY) throw new Error("CONFIG: MIDTRANS_SERVER_KEY belum diisi");
     const user = await getUser(req.headers.authorization);
-    if (!user) return res.status(401).json({ error: "Silakan masuk dulu" });
+    if (!user) return res.status(401).json({ error: "Sesi masukmu tidak bisa diverifikasi. Coba keluar lalu masuk lagi." });
     const orderId = req.body && req.body.order_id;
     if (!UUID.test(orderId || "")) return res.status(400).json({ error: "Pesanan tidak valid" });
 
@@ -55,6 +56,7 @@ module.exports = async (req, res) => {
     return res.status(200).json({ token: d.token, redirect_url: d.redirect_url });
   } catch (e) {
     console.error("pay error", e.message);
+    if (String(e.message).startsWith("CONFIG")) return res.status(500).json({ error: "Konfigurasi pembayaran di server belum lengkap" });
     return res.status(500).json({ error: "Terjadi kesalahan di server" });
   }
 };
