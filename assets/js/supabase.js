@@ -1,5 +1,5 @@
 // Pembantu akses Supabase dari server. Kunci rahasia HANYA dibaca dari environment variable Vercel.
-const BASE = process.env.SUPABASE_URL;
+const BASE = process.env.SUPABASE_URL="https://bxjlbrntzdixyvxfwazw.supabase.co";
 const SECRET = process.env.SUPABASE_SECRET_KEY;
 const PUBLISHABLE = process.env.SUPABASE_PUBLISHABLE_KEY;
 
