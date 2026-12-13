@@ -1,0 +1,133 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><link rel="stylesheet" href="/assets/css/shop.css"><link rel="stylesheet" href="/assets/css/cart.css"><link rel="stylesheet" href="/assets/css/seller.css"><title>Produk Saya | BNZEE MARKET</title></head>
+<body><div id="app-header"></div>
+<main class="w"><div id="snav"></div>
+<div id="vl"><div class="acts" style="margin:8px 0 14px"><button class="btn" id="add">+ Tambah produk</button></div><div class="stack" id="list" style="margin-bottom:32px"><p class="mt">Memuat...</p></div></div>
+<div id="vf" hidden>
+<form class="fm" id="pf" novalidate style="max-width:620px;margin:8px 0 32px">
+ <h2 id="ft">Tambah produk</h2>
+ <label>Nama produk<input id="p-name" maxlength="150" required></label>
+ <label>Kategori<select id="p-cat"><option value="">Tanpa kategori</option></select></label>
+ <div class="two"><label>Harga (Rp)<input id="p-price" type="number" min="0" inputmode="numeric" required></label><label>Harga coret (opsional)<input id="p-cmp" type="number" min="0" inputmode="numeric"></label></div>
+ <div class="two"><label>Stok<input id="p-stock" type="number" min="0" inputmode="numeric" required></label>
+  <label>Status<select id="p-status"><option value="draft">Draf (disembunyikan)</option><option value="active">Aktif (tampil)</option><option value="archived">Diarsipkan</option></select></label></div>
+ <label>Deskripsi<textarea id="p-desc" rows="5" maxlength="5000"></textarea></label>
+ <fieldset><legend>Varian (opsional)</legend><div id="vars" class="stack"></div><button class="btn ghost" type="button" id="addv">+ Tambah varian</button><div class="mt">Jika ada varian, stok dihitung dari jumlah stok semua varian.</div></fieldset>
+ <fieldset><legend>Foto produk (maks. 6, JPG/PNG/WebP, 2 MB per foto)</legend><div class="imgs" id="imgs"></div><input id="p-files" type="file" multiple accept="image/jpeg,image/png,image/webp"></fieldset>
+ <div class="acts"><button class="btn" type="submit" id="sv">Simpan</button><button class="btn ghost" type="button" id="cancel">Batal</button><button class="btn danger" type="button" id="del" hidden>Hapus produk</button></div>
+ <div class="msg" id="p-msg" role="status"></div>
+</form></div></main>
+<div id="app-footer"></div><div id="app-nav"></div><div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/assets/js/supabase.js"></script><script src="/assets/js/ui.js"></script><script src="/assets/js/products.js"></script>
+<script src="/assets/js/cart.js"></script><script src="/assets/js/auth.js"></script><script src="/assets/js/seller.js"></script>
+<script>
+const PST = { draft: "Draf", active: "Aktif", archived: "Diarsipkan" }, EXT = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+let prods = [], editing = null, vars = [], imgs = [], queued = [], removed = [];
+const slugify = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "produk";
+const pathOf = (u) => { const i = (u || "").indexOf("/product-images/"); return i > -1 ? decodeURIComponent(u.slice(i + 16)) : null; };
+
+(async () => {
+  if (!(await sellerBoot("products"))) return;
+  const c = await db.from("categories").select("id,name").order("name");
+  (c.data || []).forEach((x) => $("p-cat").add(new Option(x.name, x.id)));
+  loadList();
+})();
+async function loadList() {
+  const { data, error } = await db.from("products").select("id,name,price,compare_price,stock,status,category_id,description,images:product_images(id,url,position),variants:product_variants(id,name,price,stock)").eq("store_id", STORE.id).order("created_at", { ascending: false });
+  if (error) { $("list").innerHTML = errorState("rt"); $("rt").onclick = loadList; return; }
+  prods = data;
+  $("list").innerHTML = prods.length ? prods.map((p) => {
+    const im = p.images.slice().sort((a, b) => a.position - b.position)[0], u = im && safeUrl(im.url);
+    return '<div class="pr-row"><div class="th">' + (u ? '<img src="' + esc(u) + '" alt="">' : esc(p.name.charAt(0))) + '</div><div><b>' + esc(p.name) + '</b><div class="mt">' + rp(p.price) + ' · stok ' + p.stock + ' · <span class="badge">' + PST[p.status] + '</span></div></div><button class="btn ghost" data-edit="' + p.id + '">Ubah</button></div>';
+  }).join("") : emptyState("Belum ada produk", "Tambahkan produk pertamamu supaya bisa dijual.");
+}
+$("list").addEventListener("click", (e) => { const b = e.target.closest("[data-edit]"); if (b) openForm(prods.find((p) => p.id === b.dataset.edit)); });
+$("add").addEventListener("click", () => openForm(null));
+$("cancel").addEventListener("click", () => { $("vf").hidden = true; $("vl").hidden = false; });
+
+function openForm(p) {
+  editing = p; queued = []; removed = []; $("p-msg").textContent = ""; $("p-files").value = "";
+  $("ft").textContent = p ? "Ubah produk" : "Tambah produk"; $("del").hidden = !p;
+  $("p-name").value = p ? p.name : ""; $("p-cat").value = p && p.category_id ? p.category_id : "";
+  $("p-price").value = p ? p.price : ""; $("p-cmp").value = p && p.compare_price ? p.compare_price : "";
+  $("p-stock").value = p ? p.stock : 0; $("p-status").value = p ? p.status : "draft"; $("p-desc").value = p ? p.description || "" : "";
+  vars = p ? p.variants.map((v) => ({ id: v.id, name: v.name, price: v.price == null ? "" : v.price, stock: v.stock })) : [];
+  imgs = p ? p.images.slice().sort((a, b) => a.position - b.position) : [];
+  drawVars(); drawImgs(); $("vl").hidden = true; $("vf").hidden = false; scrollTo(0, 0);
+}
+function drawVars() {
+  $("vars").innerHTML = vars.map((v, i) => '<div class="vr"><input data-i="' + i + '" data-f="name" placeholder="Nama (mis. M)" value="' + esc(v.name) + '" maxlength="60"><input data-i="' + i + '" data-f="price" type="number" min="0" placeholder="Harga (opsional)" value="' + esc(v.price) + '"><input data-i="' + i + '" data-f="stock" type="number" min="0" placeholder="Stok" value="' + esc(v.stock) + '"><button type="button" class="btn ghost" data-rv="' + i + '" aria-label="Hapus varian">×</button></div>').join("");
+  $("p-stock").disabled = vars.length > 0;
+}
+$("addv").addEventListener("click", () => { vars.push({ name: "", price: "", stock: 0 }); drawVars(); });
+$("vars").addEventListener("input", (e) => { const i = e.target.dataset.i; if (i != null) vars[i][e.target.dataset.f] = e.target.value; });
+$("vars").addEventListener("click", (e) => { const b = e.target.closest("[data-rv]"); if (b) { vars.splice(+b.dataset.rv, 1); drawVars(); } });
+
+function drawImgs() {
+  $("imgs").innerHTML = imgs.map((m, i) => '<div class="im"><img src="' + esc(safeUrl(m.url)) + '" alt=""><button type="button" data-ri="' + i + '" aria-label="Hapus foto">×</button></div>').join("") +
+    queued.map((q, i) => '<div class="im"><img src="' + esc(q.preview) + '" alt=""><button type="button" data-rq="' + i + '" aria-label="Batalkan foto">×</button></div>').join("");
+}
+$("imgs").addEventListener("click", (e) => {
+  const a = e.target.closest("[data-ri]"), b = e.target.closest("[data-rq]");
+  if (a) { removed.push(imgs.splice(+a.dataset.ri, 1)[0]); drawImgs(); }
+  if (b) { URL.revokeObjectURL(queued[+b.dataset.rq].preview); queued.splice(+b.dataset.rq, 1); drawImgs(); }
+});
+$("p-files").addEventListener("change", (e) => {
+  const m = $("p-msg");
+  for (const f of e.target.files) {
+    if (!EXT[f.type]) { say(m, "Format foto harus JPG, PNG, atau WebP.", false); continue; }
+    if (f.size > 2097152) { say(m, "Ukuran foto maksimal 2 MB.", false); continue; }
+    if (imgs.length + queued.length >= 6) { say(m, "Maksimal 6 foto.", false); break; }
+    queued.push({ file: f, preview: URL.createObjectURL(f) });
+  }
+  e.target.value = ""; drawImgs();
+});
+
+$("pf").addEventListener("submit", async (e) => {
+  e.preventDefault(); const m = $("p-msg"), sv = $("sv");
+  const name = $("p-name").value.trim(), price = Number($("p-price").value), cmp = $("p-cmp").value === "" ? null : Number($("p-cmp").value);
+  const vv = vars.map((v) => ({ id: v.id, name: String(v.name).trim(), price: v.price === "" ? null : Number(v.price), stock: Number(v.stock) }));
+  const stock = vv.length ? vv.reduce((a, v) => a + (Number.isInteger(v.stock) ? v.stock : 0), 0) : Number($("p-stock").value);
+  if (name.length < 3) return say(m, "Nama produk minimal 3 karakter.", false);
+  if (!Number.isInteger(price) || price < 0) return say(m, "Harga harus berupa angka bulat.", false);
+  if (cmp !== null && (!Number.isInteger(cmp) || cmp <= price)) return say(m, "Harga coret harus lebih besar dari harga.", false);
+  if (!Number.isInteger(stock) || stock < 0) return say(m, "Stok harus berupa angka bulat.", false);
+  if (vv.some((v) => !v.name || !Number.isInteger(v.stock) || v.stock < 0 || (v.price !== null && (!Number.isInteger(v.price) || v.price < 0)))) return say(m, "Lengkapi nama dan stok setiap varian.", false);
+  sv.disabled = true; say(m, "Menyimpan...", true);
+  try {
+    const row = { name, category_id: $("p-cat").value || null, price, compare_price: cmp, stock, status: $("p-status").value, description: $("p-desc").value.trim() || null };
+    let id = editing && editing.id;
+    if (id) { const r = await db.from("products").update(row).eq("id", id); if (r.error) throw r.error; }
+    else {
+      row.store_id = STORE.id; row.slug = slugify(name) + "-" + Math.random().toString(36).slice(2, 6);
+      const r = await db.from("products").insert(row).select("id").single(); if (r.error) throw r.error; id = r.data.id;
+    }
+    const keep = vv.filter((v) => v.id).map((v) => v.id);
+    for (const old of editing ? editing.variants : []) if (!keep.includes(old.id)) await db.from("product_variants").delete().eq("id", old.id);
+    for (const v of vv) {
+      const body = { name: v.name, price: v.price, stock: v.stock };
+      const r = v.id ? await db.from("product_variants").update(body).eq("id", v.id) : await db.from("product_variants").insert({ ...body, product_id: id });
+      if (r.error) throw r.error;
+    }
+    for (const im of removed) { await db.from("product_images").delete().eq("id", im.id); const p = pathOf(im.url); if (p) await db.storage.from("product-images").remove([p]); }
+    let pos = imgs.length, n = 0;
+    for (const q of queued) {
+      const path = ME.id + "/" + id + "/" + Date.now() + "-" + (n++) + "." + EXT[q.file.type];
+      const up = await db.storage.from("product-images").upload(path, q.file, { contentType: q.file.type });
+      if (up.error) throw up.error;
+      const url = db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+      const r = await db.from("product_images").insert({ product_id: id, url, position: pos++ }); if (r.error) throw r.error;
+    }
+    $("vf").hidden = true; $("vl").hidden = false; await loadList();
+  } catch (err) { say(m, "Gagal menyimpan produk. Periksa isiannya lalu coba lagi.", false); }
+  sv.disabled = false;
+});
+$("del").addEventListener("click", async () => {
+  if (!editing || !confirm("Hapus produk ini? Tindakan ini tidak bisa dibatalkan.")) return;
+  const paths = editing.images.map((i) => pathOf(i.url)).filter(Boolean);
+  const r = await db.from("products").delete().eq("id", editing.id);
+  if (r.error) return say($("p-msg"), "Gagal menghapus produk.", false);
+  if (paths.length) await db.storage.from("product-images").remove(paths);
+  $("vf").hidden = true; $("vl").hidden = false; loadList();
+});
+</script></body></html>
