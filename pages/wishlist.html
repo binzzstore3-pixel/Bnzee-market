@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="stylesheet" href="/assets/css/shop.css"><style>.doc{max-width:720px;margin:16px 0 40px}.doc h2{margin:24px 0 8px;font-size:19px}.doc p,.doc li{margin:6px 0}.doc ul,.doc ol{padding-left:22px}.doc details{border:1px solid var(--ln);border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--bg)}.doc summary{font-weight:600;cursor:pointer}.upd{color:var(--mu);font-size:13px}</style><title>Wishlist | BNZEE MARKET</title><meta name="description" content="Daftar produk yang kamu simpan di BNZEE MARKET."><meta name="robots" content="noindex"></head>
+<body><div id="app-header"></div>
+<main class="w">
+<h1>Wishlist</h1><div class="grid" id="wl" style="margin:16px 0 32px"><p class="mt">Memuat...</p></div></main>
+<div id="app-footer"></div><div id="app-nav"></div><div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/assets/js/supabase.js"></script><script src="/assets/js/ui.js"></script><script src="/assets/js/products.js"></script><script src="/assets/js/cart.js"></script>
+<script>
+renderShell(); bindCardActions();
+
+(async () => {
+  if (!(await getUserId())) return location.replace("/pages/login.html");
+  const { data, error } = await db.from("wishlists").select("created_at,product:products(" + PSEL + ")").order("created_at", { ascending: false });
+  if (error) { $("wl").innerHTML = errorState("rt"); $("rt").onclick = () => location.reload(); return; }
+  const items = data.map((x) => x.product).filter(Boolean);
+  $("wl").innerHTML = items.length ? items.map(productCard).join("") : emptyState("Wishlist masih kosong", "Tap ikon hati di produk untuk menyimpannya di sini.", "/pages/catalog.html", "Lihat produk");
+  markWishlist();
+})();
+</script></body></html>

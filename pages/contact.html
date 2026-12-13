@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="stylesheet" href="/assets/css/shop.css"><style>.doc{max-width:720px;margin:16px 0 40px}.doc h2{margin:24px 0 8px;font-size:19px}.doc p,.doc li{margin:6px 0}.doc ul,.doc ol{padding-left:22px}.doc details{border:1px solid var(--ln);border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--bg)}.doc summary{font-weight:600;cursor:pointer}.upd{color:var(--mu);font-size:13px}</style><title>Kontak | BNZEE MARKET</title><meta name="description" content="Hubungi BNZEE MARKET untuk pertanyaan, keluhan, atau bantuan pesanan."></head>
+<body><div id="app-header"></div>
+<main class="w">
+<div class="doc"><h1>Hubungi kami</h1><div class="box" id="ct2" style="max-width:520px">Memuat...</div>
+<p class="mt" style="margin-top:12px">Saat menghubungi kami tentang pesanan, sertakan nomor pesanan (8 karakter di halaman <a href="/pages/orders.html">Pesanan</a>) agar kami bisa membantumu lebih cepat.</p></div></main>
+<div id="app-footer"></div><div id="app-nav"></div><div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/assets/js/supabase.js"></script><script src="/assets/js/ui.js"></script><script src="/assets/js/products.js"></script><script src="/assets/js/cart.js"></script>
+<script>
+renderShell(); bindCardActions();
+
+db.from("settings").select("key,value").in("key", ["contact_email", "contact_whatsapp", "contact_address"]).then(({ data }) => {
+  const m = Object.fromEntries((data || []).map((r) => [r.key, r.value])), out = [];
+  if (m.contact_email) out.push("<p><b>Email</b><br><a href=\"mailto:" + esc(m.contact_email) + "\">" + esc(m.contact_email) + "</a></p>");
+  if (m.contact_whatsapp) { const d = m.contact_whatsapp.replace(/\D/g, "").replace(/^0/, "62"); out.push("<p><b>WhatsApp</b><br><a href=\"https://wa.me/" + d + "\">" + esc(m.contact_whatsapp) + "</a></p>"); }
+  if (m.contact_address) out.push("<p><b>Alamat</b><br>" + esc(m.contact_address) + "</p>");
+  $("ct2").innerHTML = out.length ? out.join("") : "<p>Informasi kontak belum tersedia.</p>";
+});
+</script></body></html>
