@@ -1,10 +1,19 @@
 // Membuat pembayaran Midtrans Snap untuk satu pesanan milik pembeli yang sedang masuk.
-const { rest, getUser, env } = require("./_supabase");
 const SNAP = process.env.MIDTRANS_ENV === "production" ? "https://app.midtrans.com" : "https://app.sandbox.midtrans.com";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ORDER_LIFETIME_MS = 24 * 3600 * 1000;
 
 module.exports = async (req, res) => {
+  // Dimuat di dalam penangan supaya kegagalan memuat file lain tampil sebagai pesan yang jelas, bukan halaman error Vercel.
+  let lib;
+  try { lib = require("./_supabase"); }
+  catch (e) { console.error("Gagal memuat _supabase.js:", e.message); return res.status(500).json({ error: "Server pembayaran gagal dimuat", detail: String(e.message).slice(0, 160) }); }
+  const { rest, getUser, env } = lib;
+  // Membuka /api/pay di browser menampilkan ceklis konfigurasi (hanya ada/tidaknya nilai, bukan isinya).
+  if (req.method === "GET") {
+    const keys = ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "SUPABASE_SECRET_KEY", "MIDTRANS_SERVER_KEY", "MIDTRANS_SIGNATURE_SECRET", "MIDTRANS_ENV", "CRON_SECRET"];
+    return res.status(200).json({ status: "ok", terisi: Object.fromEntries(keys.map((k) => [k, !!env(k)])) });
+  }
   if (req.method !== "POST") return res.status(405).json({ error: "Metode tidak didukung" });
   try {
     if (!env("MIDTRANS_SERVER_KEY")) throw new Error("CONFIG: MIDTRANS_SERVER_KEY belum diisi");
@@ -63,4 +72,4 @@ module.exports = async (req, res) => {
     if (String(e.message).startsWith("CONFIG")) return res.status(500).json({ error: "Konfigurasi pembayaran di server belum lengkap" });
     return res.status(500).json({ error: "Terjadi kesalahan di server" });
   }
-};a
+};
