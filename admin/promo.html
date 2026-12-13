@@ -12,6 +12,7 @@
   <div class="two"><label>Nilai (% atau Rp)<input id="v-val" type="number" min="0" inputmode="numeric" value="0"></label><label>Minimum belanja (Rp)<input id="v-min" type="number" min="0" inputmode="numeric" value="0"></label></div>
   <div class="two"><label>Maks. potongan (Rp, opsional)<input id="v-max" type="number" min="0" inputmode="numeric"></label><label>Kuota (0 = tanpa batas)<input id="v-quota" type="number" min="0" inputmode="numeric" value="0"></label></div>
   <label>Berakhir pada<input id="v-end" type="datetime-local"></label>
+  <label style="display:flex;align-items:center;gap:8px;font-weight:400"><input type="checkbox" id="v-pub" checked style="width:auto"> Tampilkan di beranda (hapus centang untuk kode rahasia)</label>
   <button class="btn" type="submit">Tambah voucher</button><div class="msg" id="v-msg" role="status"></div></form></section></main>
 <div id="app-footer"></div><div id="app-nav"></div><div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -49,7 +50,7 @@ async function loadVouchers() {
   if (error) { $("vl").innerHTML = '<p class="warn">Gagal memuat voucher.</p>'; return; }
   $("vl").innerHTML = data.length ? data.map((v) => {
     const what = v.type === "percent" ? VT.percent + " " + v.value + "%" + (v.max_discount ? " (maks. " + rp(v.max_discount) + ")" : "") : v.type === "fixed" ? VT.fixed + " " + rp(v.value) : VT.free_shipping;
-    return '<div class="pr-row" style="grid-template-columns:1fr auto auto"><div><b>' + esc(v.code) + '</b> · ' + esc(what) + '<div class="mt">Min. belanja ' + rp(v.min_purchase) + ' · dipakai ' + v.used_count + (v.quota ? "/" + v.quota : "") + ' · sampai ' + tglw(v.ends_at) + ' · <span class="badge ' + (v.active ? "paid" : "") + '">' + (v.active ? "Aktif" : "Nonaktif") + '</span></div></div>' +
+    return '<div class="pr-row" style="grid-template-columns:1fr auto auto"><div><b>' + esc(v.code) + '</b> · ' + esc(what) + '<div class="mt">Min. belanja ' + rp(v.min_purchase) + ' · dipakai ' + v.used_count + (v.quota ? "/" + v.quota : "") + ' · sampai ' + tglw(v.ends_at) + (v.is_public ? '' : ' · rahasia') + ' · <span class="badge ' + (v.active ? "paid" : "") + '">' + (v.active ? "Aktif" : "Nonaktif") + '</span></div></div>' +
       '<button class="btn ghost" data-vt="' + v.id + '" data-on="' + v.active + '">' + (v.active ? "Matikan" : "Aktifkan") + '</button><button class="btn ghost" data-vd="' + v.id + '">Hapus</button></div>';
   }).join("") : '<p class="mt">Belum ada voucher.</p>';
 }
@@ -66,7 +67,7 @@ $("vf").addEventListener("submit", async (e) => {
   if (type === "fixed" && !(Number.isInteger(val) && val > 0)) return say(m, "Nominal harus lebih dari 0.", false);
   if (![min, quota].every((x) => Number.isInteger(x) && x >= 0) || (mx !== null && !(Number.isInteger(mx) && mx > 0))) return say(m, "Periksa angka minimum, maksimum, dan kuota.", false);
   if (!(end > new Date())) return say(m, "Waktu berakhir harus di masa depan.", false);
-  const r = await db.from("vouchers").insert({ code, type, value: type === "free_shipping" ? 0 : val, min_purchase: min, max_discount: mx, quota, ends_at: end.toISOString(), active: true });
+  const r = await db.from("vouchers").insert({ code, type, value: type === "free_shipping" ? 0 : val, min_purchase: min, max_discount: mx, quota, ends_at: end.toISOString(), active: true, is_public: $("v-pub").checked });
   if (r.error) return say(m, /unique|duplicate/i.test(r.error.message) ? "Kode voucher sudah dipakai." : "Gagal menambah voucher.", false);
   say(m, "Voucher ditambahkan.", true); $("vf").reset(); $("v-end").value = loc(new Date(Date.now() + 864e5 * 30)); loadVouchers();
 });
