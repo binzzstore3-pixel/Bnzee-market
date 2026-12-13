@@ -1,6 +1,6 @@
 // Pembayaran lewat Midtrans Snap. Client key aman ditaruh di sini (bukan rahasia).
 // Ganti dua nilai ini dari dashboard Midtrans (Sandbox dulu). Untuk produksi, pakai snap.js produksi dan client key produksi.
-const MIDTRANS_CLIENT_KEY = "ISI-CLIENT-KEY-SANDBOX";
+const MIDTRANS_CLIENT_KEY = "Mid-client-9rFdH4OI-shCtGsW";
 const MIDTRANS_SNAP_URL = "https://app.sandbox.midtrans.com/snap/snap.js";
 
 function loadSnap() {
