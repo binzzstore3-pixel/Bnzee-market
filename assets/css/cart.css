@@ -14,3 +14,5 @@
 .badge.pending_payment{color:#b7791f}.badge.cancelled,.badge.refunded{color:#d92d20}.badge.paid,.badge.processing,.badge.shipped,.badge.delivered,.badge.completed{color:var(--ac)}
 .note{border:1px solid var(--ln);border-left:4px solid var(--ac);border-radius:10px;padding:12px;background:var(--sf);font-size:14px}
 button.btn:disabled{opacity:.5;cursor:not-allowed}.stack{display:grid;gap:12px}
+
+.ctl .btn{width:auto;height:auto;padding:10px 16px;border:0;border-radius:10px}
