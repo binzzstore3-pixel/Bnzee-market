@@ -1,6 +1,6 @@
 // Menerima notifikasi pembayaran dari Midtrans. Status pesanan HANYA berubah lewat sini.
 const crypto = require("crypto");
-const { rest, rpc } = require("./_supabase");
+const { rest, rpc, env } = require("./_supabase");
 const API = process.env.MIDTRANS_ENV === "production" ? "https://api.midtrans.com" : "https://api.sandbox.midtrans.com";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -12,7 +12,7 @@ module.exports = async (req, res) => {
     if (!order_id || !status_code || !gross_amount || !signature_key) return res.status(400).json({ error: "Data tidak lengkap" });
 
     // 1) Verifikasi tanda tangan. Sejak 28 Okt 2026 Midtrans memakai Signature Secret Key (nilainya bisa sama dengan Server Key).
-    const secret = process.env.MIDTRANS_SIGNATURE_SECRET || process.env.MIDTRANS_SERVER_KEY;
+    const secret = env("MIDTRANS_SIGNATURE_SECRET") || env("MIDTRANS_SERVER_KEY");
     const expected = crypto.createHash("sha512").update(String(order_id) + String(status_code) + String(gross_amount) + secret).digest("hex");
     const x = Buffer.from(expected), y = Buffer.from(String(signature_key));
     if (x.length !== y.length || !crypto.timingSafeEqual(x, y)) return res.status(403).json({ error: "Tanda tangan tidak valid" });
@@ -24,7 +24,7 @@ module.exports = async (req, res) => {
 
     // 2) Konfirmasi ulang langsung ke Midtrans (Status API). Yang dipercaya adalah jawaban ini, bukan isi notifikasi.
     const sr = await fetch(API + "/v2/" + order_id + "/status", {
-      headers: { Accept: "application/json", Authorization: "Basic " + Buffer.from(process.env.MIDTRANS_SERVER_KEY + ":").toString("base64") },
+      headers: { Accept: "application/json", Authorization: "Basic " + Buffer.from(env("MIDTRANS_SERVER_KEY") + ":").toString("base64") },
     });
     const s = await sr.json().catch(() => ({}));
     if (!sr.ok || String(s.order_id) !== String(order_id) || !["200", "201", "202"].includes(String(s.status_code))) {
