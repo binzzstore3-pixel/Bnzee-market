@@ -3,12 +3,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Detail Produk | BNZEE MARKET</title>
 <meta name="description" id="md" content="Detail produk di BNZEE MARKET.">
-<link rel="stylesheet" href="/assets/css/shop.css"></head>
+<link rel="stylesheet" href="/assets/css/shop.css"><style>.rf{display:grid;gap:10px;max-width:520px;margin:12px 0;padding:14px;border:1px solid var(--ln);border-radius:12px;background:var(--bg)}.rf textarea{padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font:inherit;width:100%}.stp{display:flex;gap:4px}.stp button{font-size:30px;line-height:1;background:none;border:0;color:var(--ln);cursor:pointer;padding:0 2px}.stp button.on{color:#d98a00}.rmsg{min-height:1.3em;font-size:14px;color:#d92d20}</style></head>
 <body><div id="app-header"></div>
 <main class="w" id="pd">
  <div class="pgrid"><div><div class="gal sk" id="gal"></div><div class="thumbs" id="thumbs"></div></div><div class="info" id="info"><div class="sk l"></div><div class="sk l s"></div></div></div>
  <section class="sec" id="s-desc" hidden><h2>Deskripsi</h2><p class="desc" id="desc"></p></section>
- <section class="sec" id="s-rev" hidden><h2>Ulasan</h2><div id="revs"></div></section>
+ <section class="sec" id="s-rev" hidden><h2>Ulasan</h2><div id="rform"></div><div id="revs"></div></section>
  <section class="sec" id="s-sim" hidden><h2>Produk serupa</h2><div class="grid" id="sim"></div></section>
 </main>
 <div id="app-footer"></div><div id="app-nav"></div><div id="toast" role="status"></div>
@@ -27,7 +27,7 @@ function missing() { $("pd").innerHTML = emptyState("Produk tidak ditemukan", "P
   try {
     const [p, flash] = await Promise.all([fetchProduct(pid), fetchProductFlash(pid)]);
     if (!p) return missing();
-    show(p, flash);
+    show(p, flash); reviewForm(p);
     fetchReviews(pid).then((r) => { if (!r.length) { $("revs").innerHTML = '<p class="mt">Belum ada ulasan. Ulasan hanya dari pembeli yang pesanannya sudah diterima.</p>'; }
       else $("revs").innerHTML = r.map((x) => '<div class="rv"><span class="st">' + stars(x.rating) + '</span> <b>' + esc(x.buyer_name) + '</b> <span class="mt">' + new Date(x.created_at).toLocaleDateString("id-ID") + '</span>' + (x.comment ? '<p>' + esc(x.comment) + '</p>' : '') + '</div>').join("");
       $("s-rev").hidden = false; });
@@ -81,5 +81,35 @@ async function show(p, flash) {
     }
   });
   $("info").addEventListener("change", (e) => { if (e.target.id === "qty") { qty = Math.max(1, Math.floor(Number(e.target.value)) || 1); draw(); } });
+}
+
+// Form ulasan: hanya muncul untuk pembeli yang pesanannya sudah diterima dan belum mengulas pesanan itu.
+// Aturan sebenarnya dijaga RLS database, bukan oleh tampilan ini.
+async function reviewForm(p) {
+  const uid = await getUserId(); if (!uid) return;
+  const [o, r] = await Promise.all([
+    db.from("order_items").select("order_id,order:orders!inner(status,buyer_id)").eq("product_id", p.id).eq("order.buyer_id", uid).in("order.status", ["delivered", "completed"]),
+    db.from("reviews").select("order_id").eq("product_id", p.id).eq("buyer_id", uid)]);
+  const done = new Set((r.data || []).map((x) => x.order_id));
+  const orderId = [...new Set((o.data || []).map((x) => x.order_id))].find((id) => !done.has(id));
+  if (!orderId) return;
+  let rating = 0;
+  $("rform").innerHTML = '<form class="rf" id="rf" novalidate><b>Tulis ulasanmu</b><div class="stp" id="stp" role="radiogroup" aria-label="Penilaian">' +
+    [1, 2, 3, 4, 5].map((n) => '<button type="button" data-n="' + n + '" aria-label="' + n + ' bintang">★</button>').join("") + '</div>' +
+    '<textarea id="rtxt" rows="3" maxlength="1000" placeholder="Ceritakan pengalamanmu dengan produk ini (opsional)"></textarea>' +
+    '<button class="btn" type="submit" id="rsend">Kirim ulasan</button><div class="rmsg" id="rmsg" role="status"></div></form>';
+  $("stp").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-n]"); if (!b) return; rating = +b.dataset.n;
+    $("stp").querySelectorAll("button").forEach((x) => x.classList.toggle("on", +x.dataset.n <= rating));
+  });
+  $("rf").addEventListener("submit", async (e) => {
+    e.preventDefault(); const m = $("rmsg"), c = $("rtxt").value.trim();
+    if (!rating) { m.textContent = "Pilih jumlah bintang dulu."; return; }
+    $("rsend").disabled = true; m.textContent = "";
+    const res = await db.from("reviews").insert({ product_id: p.id, buyer_id: uid, order_id: orderId, rating, comment: c || null });
+    if (res.error) { $("rsend").disabled = false; m.textContent = /duplicate|unique/i.test(res.error.message) ? "Kamu sudah mengulas pesanan ini." : "Ulasan belum bisa dikirim. Coba lagi."; return; }
+    $("rform").innerHTML = '<div class="note">Terima kasih, ulasanmu sudah terkirim.</div>'; toast("Ulasan terkirim");
+    setTimeout(() => location.reload(), 1400);
+  });
 }
 </script></body></html>
