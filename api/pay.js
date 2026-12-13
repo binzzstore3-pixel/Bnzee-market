@@ -1,5 +1,5 @@
 // Membuat pembayaran Midtrans Snap untuk satu pesanan milik pembeli yang sedang masuk.
-const { rest, getUser } = require("./_supabase");
+const { rest, getUser, env } = require("./_supabase");
 const SNAP = process.env.MIDTRANS_ENV === "production" ? "https://app.midtrans.com" : "https://app.sandbox.midtrans.com";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ORDER_LIFETIME_MS = 24 * 3600 * 1000;
@@ -7,7 +7,7 @@ const ORDER_LIFETIME_MS = 24 * 3600 * 1000;
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ error: "Metode tidak didukung" });
   try {
-    if (!process.env.MIDTRANS_SERVER_KEY) throw new Error("CONFIG: MIDTRANS_SERVER_KEY belum diisi");
+    if (!env("MIDTRANS_SERVER_KEY")) throw new Error("CONFIG: MIDTRANS_SERVER_KEY belum diisi");
     const user = await getUser(req.headers.authorization);
     if (!user) return res.status(401).json({ error: "Sesi masukmu tidak bisa diverifikasi. Coba keluar lalu masuk lagi." });
     const orderId = req.body && req.body.order_id;
@@ -43,7 +43,7 @@ module.exports = async (req, res) => {
 
     const r = await fetch(SNAP + "/snap/v1/transactions", {
       method: "POST",
-      headers: { Accept: "application/json", "Content-Type": "application/json", Authorization: "Basic " + Buffer.from(process.env.MIDTRANS_SERVER_KEY + ":").toString("base64") },
+      headers: { Accept: "application/json", "Content-Type": "application/json", Authorization: "Basic " + Buffer.from(env("MIDTRANS_SERVER_KEY") + ":").toString("base64") },
       body: JSON.stringify(body),
     });
     const d = await r.json().catch(() => ({}));
@@ -56,7 +56,8 @@ module.exports = async (req, res) => {
     return res.status(200).json({ token: d.token, redirect_url: d.redirect_url });
   } catch (e) {
     console.error("pay error", e.message);
+    if (String(e.message).startsWith("AUTH_FAIL")) return res.status(401).json({ error: "Sesi masukmu tidak bisa diverifikasi. Coba keluar lalu masuk lagi.", detail: "kode " + String(e.message).slice(10) });
     if (String(e.message).startsWith("CONFIG")) return res.status(500).json({ error: "Konfigurasi pembayaran di server belum lengkap" });
     return res.status(500).json({ error: "Terjadi kesalahan di server" });
   }
-};
+};a
