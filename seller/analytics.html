@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><link rel="stylesheet" href="/assets/css/shop.css"><link rel="stylesheet" href="/assets/css/cart.css"><link rel="stylesheet" href="/assets/css/seller.css"><title>Statistik Toko | BNZEE MARKET</title></head>
+<body><div id="app-header"></div>
+<main class="w"><div id="snav"></div><div id="an"><p class="mt">Memuat...</p></div></main>
+<div id="app-footer"></div><div id="app-nav"></div><div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/assets/js/supabase.js"></script><script src="/assets/js/ui.js"></script><script src="/assets/js/products.js"></script>
+<script src="/assets/js/cart.js"></script><script src="/assets/js/auth.js"></script><script src="/assets/js/seller.js"></script>
+<script>
+(async () => { if (await sellerBoot("analytics")) run(); })();
+async function run() {
+  const since = new Date(Date.now() - 30 * 864e5).toISOString();
+  const { data, error } = await db.from("orders").select("buyer_id,status,total,created_at,address,items:order_items(name,quantity)").eq("store_id", STORE.id).gte("created_at", since).limit(1000);
+  if (error) { $("an").innerHTML = errorState("rt"); $("rt").onclick = run; return; }
+  const sold = data.filter((o) => PAID_ST.includes(o.status));
+  const total = sold.reduce((a, o) => a + o.total, 0);
+  const days = []; for (let i = 13; i >= 0; i--) { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i); days.push({ d, v: 0 }); }
+  sold.forEach((o) => { const t = new Date(o.created_at); t.setHours(0, 0, 0, 0); const k = days.find((x) => x.d.getTime() === t.getTime()); if (k) k.v += o.total; });
+  const mx = Math.max(1, ...days.map((x) => x.v));
+  const prod = {}; sold.forEach((o) => o.items.forEach((i) => (prod[i.name] = (prod[i.name] || 0) + i.quantity)));
+  const best = Object.entries(prod).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const cu = {}; sold.forEach((o) => { const c = (cu[o.buyer_id] = cu[o.buyer_id] || { name: (o.address || {}).recipient || "Pelanggan", n: 0, sum: 0 }); c.n++; c.sum += o.total; });
+  const cust = Object.values(cu).sort((a, b) => b.sum - a.sum).slice(0, 10);
+  const stc = {}; data.forEach((o) => (stc[o.status] = (stc[o.status] || 0) + 1));
+  $("an").innerHTML =
+    '<p class="mt">Data 30 hari terakhir. Nilai pesanan belum dipotong komisi platform.</p>' +
+    '<div class="stats"><div class="stat"><b>' + rp(total) + '</b><span>Nilai pesanan dibayar</span></div><div class="stat"><b>' + sold.length + '</b><span>Pesanan dibayar</span></div>' +
+    '<div class="stat"><b>' + (sold.length ? rp(Math.round(total / sold.length)) : "Rp0") + '</b><span>Rata-rata per pesanan</span></div><div class="stat"><b>' + cust.length + '</b><span>Pelanggan</span></div></div>' +
+    '<section class="grp"><h3>Pendapatan 14 hari terakhir</h3>' + (sold.length ? '<div class="bars" role="img" aria-label="Grafik pendapatan harian">' + days.map((x) => '<div class="bar" style="height:' + Math.round(x.v / mx * 100) + '%" title="' + esc(x.d.toLocaleDateString("id-ID") + ": " + rp(x.v)) + '"></div>').join("") + '</div><div class="bl">' + days.map((x) => '<span>' + x.d.getDate() + '</span>').join("") + '</div>' : '<p class="mt">Belum ada pesanan yang dibayar.</p>') + '</section>' +
+    '<section class="grp" style="margin-top:12px"><h3>Produk terlaris</h3>' + (best.length ? '<table class="tb"><tr><th>Produk</th><th>Terjual</th></tr>' + best.map((b) => '<tr><td>' + esc(b[0]) + '</td><td>' + b[1] + '</td></tr>').join("") + '</table>' : '<p class="mt">Belum ada data.</p>') + '</section>' +
+    '<section class="grp" style="margin:12px 0"><h3>Pelanggan teratas</h3>' + (cust.length ? '<table class="tb"><tr><th>Nama penerima</th><th>Pesanan</th><th>Total belanja</th></tr>' + cust.map((c) => '<tr><td>' + esc(c.name) + '</td><td>' + c.n + '</td><td>' + rp(c.sum) + '</td></tr>').join("") + '</table>' : '<p class="mt">Belum ada data.</p>') + '</section>' +
+    '<section class="grp" style="margin-bottom:32px"><h3>Pesanan menurut status</h3>' + (Object.keys(stc).length ? '<table class="tb">' + Object.entries(stc).map((s) => '<tr><td>' + esc(ORDER_ST[s[0]] || s[0]) + '</td><td>' + s[1] + '</td></tr>').join("") + '</table>' : '<p class="mt">Belum ada pesanan.</p>') + '</section>';
+}
+</script></body></html>
