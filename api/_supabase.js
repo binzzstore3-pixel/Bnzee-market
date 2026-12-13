@@ -26,8 +26,9 @@ const rpc = (name, args) => call("rpc/" + name, { method: "POST", body: args || 
 // Memastikan pemanggil benar-benar pengguna yang sedang masuk (token sesi dari browser).
 async function getUser(authHeader) {
   if (!authHeader || !authHeader.startsWith("Bearer ")) return null;
-  const r = await fetch(BASE + "/auth/v1/user", { headers: { apikey: PUBLISHABLE || SECRET, Authorization: authHeader } });
-  if (!r.ok) return null;
+  if (!BASE || !PUBLISHABLE || !SECRET) throw new Error("CONFIG: SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, atau SUPABASE_SECRET_KEY belum diisi di Vercel");
+  const r = await fetch(BASE + "/auth/v1/user", { headers: { apikey: PUBLISHABLE, Authorization: authHeader } });
+  if (!r.ok) { console.error("Verifikasi sesi gagal", r.status); return null; }
   const u = await r.json();
   return u && u.id ? u : null;
 }
