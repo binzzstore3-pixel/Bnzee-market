@@ -58,7 +58,7 @@
  <a class="btn ghost" href="/pages/orders.html">Lihat riwayat pesanan</a></section>
 
 <section class="box" id="s-set"><h2>Pengaturan akun</h2>
- <div class="acts"><a class="btn ghost" href="/pages/wishlist.html">Wishlist</a><a class="btn ghost" id="admin-link" href="/admin/dashboard.html" hidden>Dashboard admin</a><a class="btn ghost" id="seller-link" href="/pages/seller-register.html" hidden>Buka toko</a><button class="btn" id="out">Keluar</button><button class="btn ghost" id="out-all">Keluar dari semua perangkat</button></div>
+ <div class="acts"><a class="btn ghost" href="/pages/notifications.html">Notifikasi</a><a class="btn ghost" href="/pages/wishlist.html">Wishlist</a><button class="btn ghost" id="install" hidden>Pasang aplikasi</button><a class="btn ghost" id="admin-link" href="/admin/dashboard.html" hidden>Dashboard admin</a><a class="btn ghost" id="seller-link" href="/pages/seller-register.html" hidden>Buka toko</a><button class="btn" id="out">Keluar</button><button class="btn ghost" id="out-all">Keluar dari semua perangkat</button></div>
  <p class="mt">Ingin menghapus akun? Hubungi kami lewat halaman kontak.</p></section>
 </div></main>
 <div id="app-footer"></div><div id="app-nav"></div><div id="toast" role="status"></div>
@@ -162,5 +162,7 @@ async function drawAct() {
 }
 
 $("out").addEventListener("click", logout);
+if (window.__installEvt) $("install").hidden = false;
+$("install").addEventListener("click", async () => { const e = window.__installEvt; if (!e) return; e.prompt(); await e.userChoice; window.__installEvt = null; $("install").hidden = true; });
 $("out-all").addEventListener("click", async () => { await db.auth.signOut({ scope: "global" }); location.replace("/pages/login.html"); });
 </script></body></html>
