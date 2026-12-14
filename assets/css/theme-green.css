@@ -96,3 +96,19 @@ nav.bn #n.bdg{background:var(--ac);color:#fff;box-shadow:0 0 0 2px var(--bg)}
   .hero3 .cta .btn{flex:1 1 150px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}.card:hover{transform:none}}
+
+/* ---------- Header v2: ikon, badge, saran pencarian ---------- */
+.hact{display:flex;align-items:center;gap:6px;flex:none}
+.ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ib.ic{position:relative;width:40px;min-height:40px;padding:0;justify-content:center}
+.ib#acc{gap:6px;padding:0 12px 0 10px}
+.ib.ic #n2,.ib.ic #nb{position:absolute;top:-5px;right:-5px;margin:0;min-width:18px;height:18px;padding:0 5px;border-radius:99px;display:grid;place-items:center;background:var(--ac);color:#fff;font-size:11px;font-weight:700;line-height:1;box-shadow:0 0 0 2px var(--bg)}
+.ib.ic #n2[hidden],.ib.ic #nb:empty{display:none}
+@media(max-width:640px){.ib#acc{width:40px;padding:0;justify-content:center}.ib#acc span{display:none}}
+#sug a{padding:10px 14px;font-size:14px}
+#sug .sl{display:block;padding:10px 14px 2px;font-size:11.5px;font-weight:600;color:var(--mu)}
+#sug a:hover,#sug a:focus-visible{background:color-mix(in srgb,var(--ac) 12%,transparent)}
+
+/* ---------- Tombol Detail produk di kartu ---------- */
+.card .det{margin:-4px 12px 12px;min-height:36px;display:flex;align-items:center;justify-content:center;border-radius:12px;font-size:13px;font-weight:600;color:var(--acl);transition:background .15s}
+.card .det:hover{background:color-mix(in srgb,var(--ac) 12%,transparent)}
