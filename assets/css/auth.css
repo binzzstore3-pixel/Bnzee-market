@@ -1,30 +1,34 @@
-:root{--bg:#fff;--sf:#f4f6fa;--tx:#0a0c12;--mu:#5b6270;--ln:#e1e5ee;--ac:#1f5bff}
-@media(prefers-color-scheme:dark){:root{--bg:#07080c;--sf:#12141b;--tx:#f2f4f8;--mu:#9aa2b2;--ln:#242836;--ac:#4d7dff}}
+:root{--bg:#F5F7F5;--sf:#E9EFEB;--tx:#0C120E;--mu:#5A665E;--ln:#D3DDD6;--ac:#168A52;--hv:#1B7047;--acl:#127A47;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#080D0B;--sf:#101713;--tx:#F5F7F5;--mu:#A0AAA3;--ln:#26382D;--ac:#168A52;--hv:#1B7047;--acl:#22A568;color-scheme:dark}}
 *{box-sizing:border-box;margin:0}
 body{min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .card{width:100%;max-width:400px;border:1px solid var(--ln);border-radius:16px;padding:28px 24px;background:var(--bg)}
-.logo{font-weight:800;font-size:18px;display:block;margin-bottom:18px;color:var(--tx);text-decoration:none}.logo b{color:var(--ac)}
+.logo{font-weight:800;font-size:18px;display:block;margin-bottom:18px;color:var(--tx);text-decoration:none;letter-spacing:-.02em}.logo b{color:var(--acl)}
 h1{font-size:22px;margin-bottom:4px}p.sub{color:var(--mu);margin-bottom:18px}
 label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
-input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font:inherit}
-input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-button{width:100%;margin-top:18px;padding:11px;border:0;border-radius:10px;background:var(--ac);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font:inherit;transition:border-color .18s,box-shadow .18s}
+input:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 20%,transparent)}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--acl);outline-offset:2px}
+button{width:100%;margin-top:18px;padding:11px;border:0;border-radius:10px;background:var(--ac);color:#fff;font:inherit;font-weight:700;cursor:pointer;transition:background .18s,transform .12s}
+button:hover{background:var(--hv)}button:active{transform:scale(.98)}
 button:disabled{opacity:.6;cursor:wait}
-.msg{min-height:1.4em;margin-top:12px;font-size:14px}.msg.err{color:#d92d20}.msg.ok{color:var(--ac)}
-.alt{margin-top:14px;font-size:14px;color:var(--mu)}.alt a{color:var(--ac)}
+.msg{min-height:1.4em;margin-top:12px;font-size:14px}.msg.err{color:#ef5350}.msg.ok{color:var(--acl)}
+.alt{margin-top:14px;font-size:14px;color:var(--mu)}.alt a{color:var(--acl)}
 .split{width:100%;max-width:420px;display:grid;grid-template-columns:1fr}
 .side{display:none}
 .card{max-width:none}
 @media(min-width:820px){
  .split{max-width:880px;grid-template-columns:1fr 1fr;border:1px solid var(--ln);border-radius:20px;overflow:hidden}
  .split .card{border:0;border-radius:0;padding:40px 36px;align-self:center}
- .side{display:flex;flex-direction:column;justify-content:space-between;gap:20px;padding:40px 36px;background:linear-gradient(160deg,#05070d 55%,#1f5bff);color:#fff}
- .side .logo{color:#fff;margin:0}.side .logo b{color:#8fb0ff}
+ .side{display:flex;flex-direction:column;justify-content:space-between;gap:20px;padding:40px 36px;color:#F5F7F5;
+  background:radial-gradient(70% 60% at 100% 0%,rgba(34,165,104,.30),transparent 65%),linear-gradient(160deg,#080D0B 55%,#168A52)}
+ .side .logo{color:#F5F7F5;margin:0}.side .logo b{color:#22A568}
  .side h2{font-size:28px;line-height:1.15;letter-spacing:-.02em;max-width:11em}
- .side ul{list-style:none;padding:0;display:grid;gap:12px;font-size:14px;color:#d5dbe8}
- .side li{padding-left:22px;position:relative}.side li::before{content:"✔";position:absolute;left:0;color:#8fb0ff}
- .side p{font-size:13px;color:#9aa6c0}
+ .side ul{list-style:none;padding:0;display:grid;gap:12px;font-size:14px;color:#cfd8d2}
+ .side li{padding-left:22px;position:relative}.side li::before{content:"✔";position:absolute;left:0;color:#22A568}
+ .side p{font-size:13px;color:#A0AAA3}
  .card .logo{display:none}
 }
 .show{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--mu);font-weight:400}
-.show input{width:auto}
+.show input{width:auto;accent-color:var(--ac)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
