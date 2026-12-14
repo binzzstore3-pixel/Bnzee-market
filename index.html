@@ -30,13 +30,16 @@
   <div class="tc"><span class="ico2"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><div><b>Lacak pesanan</b><span class="d">Nomor resi dan status real-time</span></div></div>
  </section>
 
+ <section class="sec2" id="s-cat" hidden><div class="sh2"><h2>Kategori produk</h2><a href="/pages/catalog.html">Lihat semua</a></div><div class="catg" id="catg"></div></section>
+
  <section class="sec2" id="flash" hidden>
   <div class="sh2"><h2>Flash Sale</h2><div class="fcd" aria-label="Sisa waktu">Berakhir dalam <div class="cd"><span id="h">00</span><span id="m">00</span><span id="s">00</span></div></div></div>
   <div class="grid" id="g-flash"></div>
  </section>
 
- <section class="sec2" id="terlaris"><div class="sh2"><h2>Produk terlaris</h2></div><div class="grid" id="g-best"></div></section>
- <section class="sec2" id="terbaru"><div class="sh2"><h2>Produk terbaru</h2></div><div class="grid" id="g-new"></div></section>
+ <section class="sec2" id="terlaris"><div class="sh2"><h2>Produk terlaris</h2><a href="/pages/catalog.html?sort=terlaris">Lihat semua</a></div><div class="grid" id="g-best"></div></section>
+ <section class="sec2" id="terbaru"><div class="sh2"><h2>Produk terbaru</h2><a href="/pages/catalog.html?sort=terbaru">Lihat semua</a></div><div class="grid" id="g-new"></div></section>
+ <section class="sec2" id="s-rec" hidden><div class="sh2"><div><h2>Rekomendasi untukmu</h2><small>Produk dengan rating 4 ke atas</small></div><a href="/pages/catalog.html?sort=rating&rating=4">Lihat semua</a></div><div class="grid" id="g-rec"></div></section>
 
  <section class="sec2" id="s-voucher" hidden><div class="sh2"><h2>Voucher untukmu</h2></div><div class="vgrid" id="vouchers"></div></section>
 
@@ -72,6 +75,23 @@ async function load(id, fn, n) {
 }
 load("g-best", () => fetchProducts({ sort: "terlaris", size: 5 }).then((r) => r.items), 5);
 load("g-new", () => fetchProducts({ sort: "terbaru", size: 5 }).then((r) => r.items), 5);
+
+(async () => { // Kategori produk (tabel categories, sama dengan menu kategori di header)
+  try {
+    const { data } = await db.from("categories").select("name,slug").order("name").limit(12);
+    if (!data || !data.length) return;
+    $("catg").innerHTML = data.map((c) => `<a class="ct" href="/pages/catalog.html?cat=${esc(c.slug)}"><i>${esc(c.name.charAt(0).toUpperCase())}</i><span><b>${esc(c.name)}</b><small>Lihat produk</small></span></a>`).join("");
+    $("s-cat").hidden = false;
+  } catch (e) {}
+})();
+
+(async () => { // Rekomendasi: rating tinggi, disembunyikan bila belum ada
+  try {
+    const r = await fetchProducts({ sort: "rating", rating: 4, size: 5 });
+    if (!r.items.length) return;
+    $("g-rec").innerHTML = r.items.map(productCard).join(""); $("s-rec").hidden = false; markWishlist();
+  } catch (e) {}
+})();
 
 (async () => { // Flash Sale: tampil hanya jika ada yang aktif
   try {
