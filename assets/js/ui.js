@@ -5,7 +5,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const safeUrl = (u) => (/^https:\/\//.test(u || "") ? u : "");
 const likeEsc = (s) => s.replace(/[\\%_]/g, "\\$&");
 let _tt;
-function toast(t) { const e = $("toast"); if (!e) return; e.textContent = t; e.classList.add("on"); clearTimeout(_tt); _tt = setTimeout(() => e.classList.remove("on"), 2200); }
+function toast(t, kind) { const e = $("toast"); if (!e) return; e.textContent = t; e.className = (kind ? kind + " " : "") + "on"; clearTimeout(_tt); _tt = setTimeout(() => e.classList.remove("on"), 2600); }
 function setTheme(t) { document.documentElement.setAttribute("data-theme", t); try { localStorage.setItem("bm_theme", t); } catch (e) {} }
 try { const t = localStorage.getItem("bm_theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
 
@@ -41,12 +41,16 @@ function bindCardActions() {
 
 const HEADER_HTML = "<header><div class=\"w\">\n <div class=\"bar\">\n  <a class=\"logo\" href=\"/index.html\">BNZEE<b> MARKET</b></a>\n  <div class=\"search\"><input id=\"q\" type=\"search\" placeholder=\"Cari produk, toko, atau kategori\" autocomplete=\"off\" aria-label=\"Cari produk\"><div id=\"sug\"></div></div>\n  <a class=\"ib\" id=\"bell\" href=\"/pages/notifications.html\" aria-label=\"Notifikasi\" hidden>🔔<span id=\"nb\"></span></a><a class=\"ib\" href=\"/pages/cart.html\">Keranjang <span id=\"n2\">0</span></a><button class=\"ib\" id=\"th\" aria-label=\"Ganti tema\">Tema</button>\n  <a class=\"ib\" id=\"acc\" href=\"/pages/login.html\">Masuk</a>\n </div>\n <nav class=\"cats\" id=\"cats\" aria-label=\"Kategori\"></nav>\n</div></header>";
 const FOOTER_HTML = "<footer><div class=\"w\">\n <div class=\"row\">\n  <div><strong>BNZEE MARKET</strong><br>One Market, Unlimited Possibilities.<br><br><span id=\"ct\"></span></div>\n  <div><strong>Belanja</strong><a href=\"/pages/help.html\">Pusat bantuan</a><a href=\"/pages/help.html#cara-memesan\">Cara memesan</a><a href=\"/pages/orders.html\">Pelacakan pesanan</a></div>\n  \n  <div><strong>Perusahaan</strong><a href=\"/pages/about.html\">Tentang kami</a><a href=\"/pages/contact.html\">Hubungi kami</a><a href=\"/pages/privacy.html\">Kebijakan privasi</a><a href=\"/pages/terms.html\">Syarat dan ketentuan</a></div>\n </div>\n <strong>Metode pembayaran</strong><div class=\"chips\"><span>QRIS</span><span>Transfer bank</span><span>Virtual Account</span><span>E-Wallet</span></div>\n <div>© 2026 BNZEE MARKET. Seluruh hak dilindungi.</div>\n</div></footer>";
-const NAV_HTML = "<nav class=\"bn\" aria-label=\"Navigasi utama\">\n <a class=\"on\" href=\"/index.html\"><i>⌂</i>Home</a><a href=\"/pages/catalog.html\"><i>▦</i>Kategori</a>\n <a href=\"/pages/cart.html\"><i>🛒</i>Keranjang<span id=\"n\">0</span></a><a href=\"/pages/orders.html\"><i>▤</i>Pesanan</a><a id=\"pf\" href=\"/pages/login.html\"><i>◉</i>Profil</a>\n</nav>";
+const NAV_HTML = `<nav class="bn" aria-label="Navigasi utama"><a href="/index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/></svg><span>Home</span></a><a href="/pages/catalog.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>Kategori</span></a><a href="/pages/cart.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.7a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg><span>Keranjang</span><span id="n" class="bdg" hidden>0</span></a><a href="/pages/orders.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Pesanan</span></a><a id="pf" href="/pages/login.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg><span>Profil</span></a></nav>`;
 
 async function renderShell() {
   $("app-header").innerHTML = HEADER_HTML;
   $("app-footer").innerHTML = FOOTER_HTML;
   $("app-nav").innerHTML = NAV_HTML;
+  ["n", "n2"].forEach((id) => {
+    const nb = $(id);
+    if (nb) { const sync = () => { nb.hidden = !nb.textContent.trim() || nb.textContent.trim() === "0"; }; new MutationObserver(sync).observe(nb, { childList: true, characterData: true, subtree: true }); sync(); }
+  });
   $("th").addEventListener("click", () => setTheme(getComputedStyle(document.documentElement).colorScheme === "dark" ? "light" : "dark"));
   const path = location.pathname;
   document.querySelectorAll("nav.bn a").forEach((a) => a.classList.toggle("on", a.getAttribute("href") === path || (path === "/" && a.getAttribute("href") === "/index.html")));
@@ -82,7 +86,7 @@ async function renderShell() {
     el.innerHTML = out.length ? "<br><br>" + out.join("<br>") : "";
   });
   if (await getUserId()) {
-    $("acc").textContent = "Akun"; $("acc").href = "/pages/profile.html"; $("pf").href = "/pages/profile.html";
+    $("acc").textContent = "Akun"; $("acc").href = "/pages/profile.html"; $("pf").href = "/pages/profile.html"; $("pf").classList.toggle("on", location.pathname === "/pages/profile.html");
     refreshCartCount(); initBell();
   }
 }
@@ -108,4 +112,4 @@ async function initBell() {
     db.channel("notif-" + uid).on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: "user_id=eq." + uid },
       (p) => { n++; setBell(n); if (p.new && p.new.title) toast(p.new.title); }).subscribe();
   } catch (e) {}
-    }
+}
