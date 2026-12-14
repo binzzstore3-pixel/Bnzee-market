@@ -1,0 +1,31 @@
+/* Beranda BNZEE MARKET */
+.hero3{position:relative;overflow:hidden;margin:16px 0 14px;padding:44px 24px 40px;border-radius:28px;border:1px solid var(--ln);isolation:isolate;color:#F5F7F5;
+ background:radial-gradient(70% 90% at 88% -10%,rgba(34,165,104,.30),transparent 62%),radial-gradient(60% 80% at -5% 110%,rgba(22,138,82,.20),transparent 60%),linear-gradient(160deg,#0c1511,#080D0B 70%);animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+.hero3::before{content:"";position:absolute;width:340px;height:340px;right:-90px;top:-120px;border-radius:50%;background:radial-gradient(circle,rgba(34,165,104,.34),transparent 65%);z-index:-1;animation:float 9s ease-in-out infinite}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes float{50%{transform:translate(-18px,16px) scale(1.06)}}
+.eyebrow{display:inline-flex;padding:6px 12px;border-radius:99px;font-size:12.5px;font-weight:700;letter-spacing:.04em;color:#7be0ac;background:rgba(34,165,104,.14);border:1px solid rgba(34,165,104,.28)}
+.hero3 h1{font-size:clamp(34px,8vw,58px);line-height:1.02;letter-spacing:-.035em;margin:16px 0 10px;font-weight:800}.hero3 h1 span{color:#22A568}
+.hero3 p{max-width:34em;color:#b5c0b8;font-size:16px;margin:0}
+.hero3 .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.hero3 .btn.ghost{background:rgba(255,255,255,.06);color:#F5F7F5;border:1px solid rgba(255,255,255,.16)}.hero3 .btn.ghost:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}
+@media(min-width:900px){.hero3{padding:76px 56px}}
+.trust2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media(min-width:800px){.trust2{grid-template-columns:repeat(4,1fr)}}
+.tc{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:var(--r);background:var(--card);border:1px solid var(--ln);min-height:96px;animation:rise .6s ease both}
+.tc:nth-child(2){animation-delay:.06s}.tc:nth-child(3){animation-delay:.12s}.tc:nth-child(4){animation-delay:.18s}
+.tc .ico2{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--acl)}
+.tc svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tc b{display:block;font-size:14px;line-height:1.25}.tc span.d{font-size:12.5px;color:var(--mu);line-height:1.35;display:block;margin-top:3px}
+.sec2{margin:32px 0 0}.sh2{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.sh2 h2{font-size:20px;letter-spacing:-.02em;margin:0}.sh2 small{display:block;color:var(--mu);font-size:13px;margin-top:2px}.sh2>a{color:var(--acl);font-weight:600;font-size:14px;white-space:nowrap}
+.catg{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media(min-width:700px){.catg{grid-template-columns:repeat(4,1fr)}}@media(min-width:1000px){.catg{grid-template-columns:repeat(6,1fr)}}
+.ct{display:flex;align-items:center;gap:12px;padding:14px;border-radius:var(--r);background:var(--card);border:1px solid var(--ln);transition:transform .15s,border-color .2s;min-width:0}
+.ct:hover{border-color:var(--ac);transform:translateY(-2px)}.ct:active{transform:scale(.98)}
+.ct i{font-style:normal;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:var(--acl);background:color-mix(in srgb,var(--ac) 16%,transparent);flex:none}
+.ct span{min-width:0}.ct b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ct small{color:var(--mu);font-size:12px}
+.fcd{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu)}.fcd .cd{display:flex;gap:6px}.fcd .cd span{background:var(--ac);color:#fff;padding:4px 9px;border-radius:8px;font-weight:700;font-variant-numeric:tabular-nums}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.vc2{padding:16px;border-radius:var(--r);background:var(--card);border:1px dashed color-mix(in srgb,var(--ac) 55%,var(--ln));display:grid;gap:4px}.vc2 b{font-size:15px}.vc2 small{color:var(--mu)}.vc2 .code{font-family:ui-monospace,monospace;font-weight:800;letter-spacing:.05em}
+.stepg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.stp2{padding:16px;border-radius:var(--r);background:var(--card);border:1px solid var(--ln)}.stp2 b{color:var(--acl);display:block;margin-bottom:4px}.stp2 span{color:var(--mu);font-size:13.5px}
+@media(prefers-reduced-motion:reduce){.hero3,.hero3::before,.tc{animation:none!important}}
