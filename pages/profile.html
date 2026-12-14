@@ -3,166 +3,245 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Akun Saya | BNZEE MARKET</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="/assets/css/shop.css">
-<style>
-.pf{display:grid;gap:16px;max-width:640px;margin:16px 0 32px}.pf .box{display:grid;gap:10px}.pf h2{font-size:18px}
-.fm{display:grid;gap:10px}.fm label{font-size:13px;font-weight:600;display:grid;gap:4px}
-.fm input{padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit;width:100%}
-.fm input:disabled{opacity:.6}.fm .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.fm .chk{display:flex;align-items:center;gap:8px;font-weight:400}.fm .chk input{width:auto}
-.av{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.pic{width:72px;height:72px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:28px;font-weight:800;color:var(--mu);overflow:hidden;border:1px solid var(--ln)}
-.pic img{width:100%;height:100%;object-fit:cover}
-.msg{min-height:1.3em;font-size:14px}.msg.ok{color:var(--ac)}.msg.err{color:#d92d20}
-.ad{border:1px solid var(--ln);border-radius:10px;padding:12px;background:var(--bg);display:grid;gap:2px}
-.ad .r2{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.ad button{padding:6px 12px;border-radius:8px;border:1px solid var(--ln);background:var(--sf)}
-.def{color:var(--ac);font-size:12px;font-weight:700}.dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}.dl dt{color:var(--mu)}.dl dd{margin:0}
-</style></head>
-<body><div id="app-header"></div>
-<main class="w">
-<h1>Akun saya</h1>
-<div class="pf">
+<link rel="stylesheet" href="/assets/css/shop.css"><link rel="stylesheet" href="/assets/css/profile.css"></head>
+<body class="pf-page"><div id="app-header"></div>
+<main class="pfw">
+ <div class="col">
+  <section class="c2 hero2" id="hero"><div class="ava sk"></div><div class="sk" style="width:160px;height:22px;border-radius:8px"></div><div class="sk" style="width:200px;height:14px;border-radius:8px"></div></section>
+  <section class="statg" id="stats"><div class="stc sk" style="height:96px"></div><div class="stc sk" style="height:96px"></div><div class="stc sk" style="height:96px"></div></section>
+  <section class="c2" id="ordst"></section>
+  <section class="c2" id="act"></section>
+ </div>
+ <div class="col">
+  <section class="c2" id="pwc"><h2>Ganti password</h2>
+   <form id="pwf" novalidate>
+    <div class="fld"><label for="pw0">Password lama</label><div class="inp"><input id="pw0" type="password" autocomplete="current-password"><button type="button" class="eye" data-eye="pw0" aria-label="Tampilkan password"></button></div></div>
+    <div class="fld"><label for="pw1">Password baru</label><div class="inp"><input id="pw1" type="password" autocomplete="new-password"><button type="button" class="eye" data-eye="pw1" aria-label="Tampilkan password"></button></div>
+     <div class="meter" id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="mlabel" id="mlabel">Minimal 8 karakter. Gabungkan huruf besar, kecil, angka, dan simbol.</div></div>
+    <div class="fld"><label for="pw2">Ulangi password baru</label><div class="inp"><input id="pw2" type="password" autocomplete="new-password"><button type="button" class="eye" data-eye="pw2" aria-label="Tampilkan password"></button></div></div>
+    <button class="btn block" type="submit" id="pwb">Ganti password</button><div class="msg2" id="pwm" role="status"></div>
+   </form></section>
+  <section class="lst" id="menu"></section>
+  <section class="lst" id="menu2"></section>
+ </div>
+</main>
 
-<section class="box" id="s-info"><h2>Informasi akun</h2>
- <div class="av"><div class="pic" id="pic"></div>
-  <div><label class="btn ghost" for="avfile" style="cursor:pointer">Ganti foto</label><input id="avfile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-  <div class="mt">JPG, PNG, atau WebP, maksimal 1 MB.</div><div class="msg" id="av-msg" role="status"></div></div></div>
- <form class="fm" id="info-form" novalidate>
-  <label>Nama lengkap<input id="f-name" autocomplete="name" maxlength="80" required></label>
-  <label>Nomor telepon<input id="f-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="08123456789"></label>
-  <label>Email<input id="f-email" disabled></label>
-  <button class="btn" type="submit">Simpan perubahan</button><div class="msg" id="info-msg" role="status"></div>
- </form></section>
-
-<section class="box" id="s-addr"><h2>Alamat pengiriman</h2>
- <div id="addr-list" style="display:grid;gap:10px"></div>
- <details><summary class="btn ghost" style="list-style:none;cursor:pointer">+ Tambah alamat</summary>
- <form class="fm" id="addr-form" novalidate style="margin-top:12px">
-  <div class="two"><label>Nama penerima<input name="recipient" autocomplete="name" required></label><label>Telepon penerima<input name="phone" type="tel" inputmode="tel" required></label></div>
-  <label>Alamat lengkap (jalan, nomor, RT/RW)<input name="street" autocomplete="street-address" required></label>
-  <div class="two"><label>Kota/Kabupaten<input name="city" required></label><label>Provinsi<input name="province" required></label></div>
-  <label>Kode pos<input name="postal_code" inputmode="numeric" maxlength="5" required></label>
-  <label class="chk"><input type="checkbox" name="is_default"> Jadikan alamat utama</label>
-  <button class="btn" type="submit">Simpan alamat</button><div class="msg" id="addr-msg" role="status"></div>
- </form></details></section>
-
-<section class="box" id="s-pw"><h2>Ganti password</h2>
- <form class="fm" id="pw-form" novalidate>
-  <label>Password saat ini<input name="cur" type="password" autocomplete="current-password" required></label>
-  <label>Password baru (min. 8 karakter)<input name="nw" type="password" autocomplete="new-password" required></label>
-  <label>Ulangi password baru<input name="cf" type="password" autocomplete="new-password" required></label>
-  <button class="btn" type="submit">Ganti password</button><div class="msg" id="pw-msg" role="status"></div>
- </form></section>
-
-<section class="box" id="s-act"><h2>Aktivitas akun</h2><dl class="dl" id="act">Memuat...</dl>
- <a class="btn ghost" href="/pages/orders.html">Lihat riwayat pesanan</a></section>
-
-<section class="box" id="s-set"><h2>Pengaturan akun</h2>
- <div class="acts"><a class="btn ghost" href="/pages/notifications.html">Notifikasi</a><a class="btn ghost" href="/pages/wishlist.html">Wishlist</a><button class="btn ghost" id="install" hidden>Pasang aplikasi</button><a class="btn ghost" id="admin-link" href="/admin/dashboard.html" hidden>Dashboard admin</a><a class="btn ghost" id="seller-link" href="/pages/seller-register.html" hidden>Buka toko</a><button class="btn" id="out">Keluar</button><button class="btn ghost" id="out-all">Keluar dari semua perangkat</button></div>
- <p class="mt">Ingin menghapus akun? Hubungi kami lewat halaman kontak.</p></section>
-</div></main>
+<div class="sbg" id="sbg" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grab"></div><div class="shh"><b id="shT"></b><button class="shx" id="shX" aria-label="Tutup">×</button></div><div id="shB"></div></div></div>
+<div class="sbg dlg" id="dlg" aria-hidden="true"><div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="dT"><b id="dT" style="font-size:18px"></b><p class="mlabel" id="dM" style="margin:8px 0 0"></p><div class="dlgb"><button class="btn" id="dOk"></button><button class="btn ghost" id="dNo">Batal</button></div></div></div>
 <div id="app-footer"></div><div id="app-nav"></div><div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/assets/js/supabase.js"></script>
-<script src="/assets/js/ui.js"></script>
-<script src="/assets/js/products.js"></script>
-<script src="/assets/js/cart.js"></script>
-<script src="/assets/js/auth.js"></script>
+<script src="/assets/js/supabase.js"></script><script src="/assets/js/ui.js"></script><script src="/assets/js/products.js"></script>
+<script src="/assets/js/cart.js"></script><script src="/assets/js/auth.js"></script>
 <script>
 renderShell();
-let me, user, uid;
-const PH = /^[0-9+]{8,16}$/, tgl = (d) => d ? new Date(d).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "-";
-function drawPic() { $("pic").innerHTML = safeUrl(me.avatar_url) ? '<img src="' + esc(me.avatar_url) + '" alt="Foto profil">' : esc((me.full_name || "?").charAt(0).toUpperCase()); }
+const PH = /^[0-9+]{8,16}$/;
+const PATHS = {
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/>', cart: '<path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.7a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/>',
+  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  bell: '<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>', download: '<path d="M12 4v10"/><path d="m8 11 4 4 4-4"/><path d="M5 19h14"/>',
+  shield: '<path d="M12 3 5 6v5c0 4.4 3 8 7 9 4-1 7-4.6 7-9V6z"/><path d="m9 12 2 2 4-4"/>', store: '<path d="M4 9 5.5 4h13L20 9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/><path d="M5 12v8h14v-8"/>',
+  logout: '<path d="M10 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="m15 8 4 4-4 4"/><path d="M19 12H9"/>', devices: '<rect x="3" y="5" width="13" height="10" rx="2"/><path d="M8 19h3"/><rect x="17" y="9" width="4" height="10" rx="1"/>',
+  pin: '<path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>', pencil: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', chev: '<path d="m9 6 6 6-6 6"/>',
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', eyeoff: '<path d="M3 3l18 18"/><path d="M10.6 6.2A9.6 9.6 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3.1 3.9M6.3 7.7A17 17 0 0 0 2 12s3.6 6 10 6a9.6 9.6 0 0 0 3.2-.6"/>',
+  wait: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', box: '<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="m4 8 8 4 8-4M12 12v8"/>', truck: '<path d="M3 6h11v10H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.5"/><circle cx="17" cy="17.5" r="1.5"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/>', x: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>'
+};
+const ic = (n, c) => '<svg viewBox="0 0 24 24" aria-hidden="true"' + (c ? ' class="' + c + '"' : '') + '>' + PATHS[n] + '</svg>';
+const tgl = (d, t) => d ? new Date(d).toLocaleString("id-ID", t ? { dateStyle: "long", timeStyle: "short" } : { dateStyle: "long" }) : "-";
+const busy = (b, on) => { b.classList.toggle("is-loading", on); b.disabled = on; };
+const msg = (el, t, ok) => { el.textContent = t; el.className = "msg2 " + (t ? (ok ? "ok" : "err") : ""); };
+let me, user, uid, store = null, addrN = 0, cartN = 0, wlN = 0, unread = 0, orders = [];
 
+// ===== Memuat data nyata dari Supabase =====
 (async () => {
   const r = await db.auth.getUser(); user = r.data.user;
   if (!user) return location.replace("/pages/login.html");
   uid = user.id; me = await getProfile();
   if (!me) return location.replace("/pages/login.html");
-  $("f-name").value = me.full_name; $("f-phone").value = me.phone || ""; $("f-email").value = user.email; drawPic();
-  loadAddr(); drawAct();
-  if (me.role === "admin") $("admin-link").hidden = false;
-  db.from("stores").select("id").eq("owner_id", uid).maybeSingle().then((r) => { if (r.data) { $("seller-link").textContent = "Dashboard toko"; $("seller-link").href = "/seller/dashboard.html"; $("seller-link").hidden = false; } else if (me.role === "admin") { $("seller-link").hidden = false; } });
+  const [c, w, o, st, nt, ad] = await Promise.all([
+    db.from("cart_items").select("quantity"),
+    db.from("wishlists").select("product_id", { count: "exact", head: true }),
+    db.from("orders").select("status"),
+    db.from("stores").select("id,name").eq("owner_id", uid).maybeSingle(),
+    db.from("notifications").select("id", { count: "exact", head: true }).eq("read", false),
+    db.from("addresses").select("id", { count: "exact", head: true })]);
+  cartN = (c.data || []).reduce((a, x) => a + x.quantity, 0); wlN = w.count || 0; orders = o.data || [];
+  store = st.data; unread = nt.count || 0; addrN = ad.count || 0;
+  drawHero(); drawStats(); drawOrders(); drawAct(); drawMenu();
 })();
 
-$("avfile").addEventListener("change", async (e) => {
-  const f = e.target.files[0], m = $("av-msg"); if (!f) return;
-  const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[f.type];
-  if (!ext) return say(m, "Format harus JPG, PNG, atau WebP.", false);
-  if (f.size > 1048576) return say(m, "Ukuran maksimal 1 MB.", false);
-  say(m, "Mengunggah...", true);
-  const path = uid + "/avatar-" + Date.now() + "." + ext;
-  const up = await db.storage.from("avatars").upload(path, f, { contentType: f.type });
-  if (up.error) return say(m, "Gagal mengunggah. Coba lagi.", false);
-  const url = db.storage.from("avatars").getPublicUrl(path).data.publicUrl;
-  const r = await db.from("profiles").update({ avatar_url: url }).eq("id", uid);
-  if (r.error) return say(m, "Gagal menyimpan foto.", false);
-  const old = me.avatar_url; me.avatar_url = url; drawPic();
-  if (old) { const i = old.indexOf("/avatars/"); if (i > -1) db.storage.from("avatars").remove([decodeURIComponent(old.slice(i + 9))]); }
-  say(m, "Foto diperbarui.", true);
-});
+function drawHero() {
+  const img = safeUrl(me.avatar_url);
+  const badges = [me.role === "admin" ? "Admin" : store ? "Pemilik toko" : "Pembeli"];
+  if (me.role === "admin" && store) badges.push("Pemilik toko");
+  $("hero").innerHTML = '<div class="avwrap"><div class="ava">' + (img ? '<img src="' + esc(img) + '" alt="Foto profil">' : esc((me.full_name || "?").charAt(0).toUpperCase())) + '</div>' +
+    '<button class="avcam" data-act="edit" aria-label="Ganti foto profil">' + ic("camera") + '</button></div>' +
+    '<h1>' + esc(me.full_name) + '</h1><div class="em">' + esc(me.email) + '</div>' +
+    '<div class="badges">' + badges.map((b) => '<span class="bdg2">' + esc(b) + '</span>').join("") + (user.email_confirmed_at ? '<span class="bdg2 ok">✓ Email terverifikasi</span>' : "") + '</div>' +
+    '<button class="btn" data-act="edit">' + ic("pencil") + ' Edit profil</button>';
+}
+function drawStats() {
+  const s = (href, tone, icon, n, label) => '<a class="stc" href="' + href + '"><span class="ico t-' + tone + '">' + ic(icon) + '</span><b>' + n + '</b><span>' + label + '</span></a>';
+  $("stats").innerHTML = s("/pages/cart.html", "blue", "cart", cartN, "Isi keranjang") + s("/pages/wishlist.html", "pink", "heart", wlN, "Wishlist") + s("/pages/orders.html", "orange", "receipt", orders.length, "Total pesanan");
+}
+function drawOrders() {
+  const n = (...k) => orders.filter((o) => k.includes(o.status)).length;
+  const chip = (tone, icon, label, c) => '<a class="chip2' + (c ? "" : " z") + '" href="/pages/orders.html"><span class="ico t-' + tone + '">' + ic(icon) + '</span><span><b>' + c + '</b><small>' + label + '</small></span></a>';
+  $("ordst").innerHTML = '<h2>Status pesanan</h2>' + (orders.length ? '<div class="chips2">' +
+    chip("orange", "wait", "Menunggu bayar", n("pending_payment")) + chip("blue", "box", "Diproses", n("paid", "processing")) +
+    chip("purple", "truck", "Dikirim", n("shipped")) + chip("green", "check", "Selesai", n("delivered", "completed")) +
+    chip("red", "x", "Dibatalkan", n("cancelled", "refunded")) + '</div>' : '<p class="mlabel">Belum ada pesanan. Pesanan yang kamu buat akan tampil di sini.</p>');
+}
+function drawAct() {
+  $("act").innerHTML = '<h2>Aktivitas akun</h2><div class="kv"><span>Akun dibuat</span><b>' + esc(tgl(user.created_at)) + '</b></div><div class="kv"><span>Terakhir masuk</span><b>' + esc(tgl(user.last_sign_in_at, true)) + '</b></div>';
+}
+const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+function drawMenu() {
+  const link = (href, tone, icon, t, sub) => '<a class="rw" href="' + href + '"><span class="ico t-' + tone + '">' + ic(icon) + '</span><span class="rt"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + ic("chev", "chev") + '</a>';
+  const act = (a, tone, icon, t, sub, cls) => '<button class="rw ' + (cls || "") + '" data-act="' + a + '"><span class="ico t-' + tone + '">' + ic(icon) + '</span><span class="rt"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + ic("chev", "chev") + '</button>';
+  let h = act("addr", "teal", "pin", "Alamat pengiriman", addrN ? addrN + " alamat tersimpan" : "Belum ada alamat") +
+    link("/pages/notifications.html", "red", "bell", "Notifikasi", unread ? unread + " belum dibaca" : "Semua sudah dibaca") +
+    link("/pages/wishlist.html", "pink", "heart", "Wishlist", wlN + " produk tersimpan") +
+    link("/pages/orders.html", "orange", "receipt", "Riwayat pesanan", orders.length + " pesanan");
+  if (!standalone()) h += act("install", "blue", "download", "Pasang aplikasi", "Pasang di layar utama HP");
+  if (me.role === "admin") h += link("/admin/dashboard.html", "purple", "shield", "Dashboard admin", "Kelola toko dan pengguna");
+  if (store) h += link("/seller/dashboard.html", "green", "store", "Dashboard toko", esc(store.name));
+  else if (me.role === "admin") h += link("/pages/seller-register.html", "green", "store", "Buka toko", "Daftarkan tokomu");
+  $("menu").innerHTML = h;
+  $("menu2").innerHTML = act("out", "gray", "logout", "Keluar akun", "", "") + act("outall", "red", "devices", "Keluar dari semua perangkat", "", "dg");
+}
 
-$("info-form").addEventListener("submit", async (e) => {
-  e.preventDefault(); const m = $("info-msg"), name = $("f-name").value.trim(), ph = $("f-phone").value.trim();
-  if (name.length < 2) return say(m, "Nama minimal 2 karakter.", false);
-  if (ph && !PH.test(ph)) return say(m, "Telepon hanya angka (8-16 digit), boleh diawali +.", false);
-  const r = await db.from("profiles").update({ full_name: name, phone: ph || null }).eq("id", uid);
-  if (r.error) return say(m, "Gagal menyimpan. Coba lagi.", false);
-  me.full_name = name; drawPic(); say(m, "Perubahan tersimpan.", true);
-});
+// ===== Lembar (sheet) dan dialog konfirmasi =====
+const sbg = $("sbg"), dlg = $("dlg");
+function openSheet(title, html, mount) {
+  $("shT").textContent = title; $("shB").innerHTML = html; sbg.classList.add("on"); sbg.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden";
+  if (mount) mount();
+}
+function closeSheet() { sbg.classList.remove("on"); sbg.setAttribute("aria-hidden", "true"); document.body.style.overflow = ""; }
+$("shX").addEventListener("click", closeSheet);
+sbg.addEventListener("click", (e) => { if (e.target === sbg) closeSheet(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSheet(); dlg.classList.remove("on"); } });
+function askConfirm(o) {
+  return new Promise((res) => {
+    $("dT").textContent = o.title; $("dM").textContent = o.text; const ok = $("dOk"), no = $("dNo");
+    ok.textContent = o.ok; ok.className = "btn" + (o.danger ? " danger" : ""); dlg.classList.add("on"); dlg.setAttribute("aria-hidden", "false");
+    const done = (v) => { dlg.classList.remove("on"); dlg.setAttribute("aria-hidden", "true"); ok.onclick = no.onclick = dlg.onclick = null; res(v); };
+    ok.onclick = () => done(true); no.onclick = () => done(false); dlg.onclick = (e) => { if (e.target === dlg) done(false); };
+  });
+}
 
+// ===== Aksi tombol =====
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const a = b.dataset.act;
+  if (a === "edit") openEdit();
+  else if (a === "addr") openAddr();
+  else if (a === "install") install();
+  else if (a === "out") { busy(b, true); await logout(); }
+  else if (a === "outall") {
+    if (!(await askConfirm({ title: "Keluar dari semua perangkat?", text: "Kamu akan keluar dari akun ini di semua HP dan browser, termasuk yang sedang kamu pakai.", ok: "Keluar semua", danger: true }))) return;
+    busy(b, true); await db.auth.signOut({ scope: "global" }); location.replace("/pages/login.html");
+  }
+});
+async function install() {
+  const e = window.__installEvt;
+  if (e) { e.prompt(); const r = await e.userChoice; window.__installEvt = null; toast(r.outcome === "accepted" ? "Aplikasi sedang dipasang" : "Pemasangan dibatalkan", r.outcome === "accepted" ? "ok" : ""); return; }
+  openSheet("Pasang aplikasi", '<p class="mlabel" style="margin:0 0 12px">Pasang BNZEE MARKET di layar utama agar terbuka seperti aplikasi.</p><ol class="howto"><li><b>Chrome Android:</b> ketuk titik tiga (⋮), lalu pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</li><li><b>iPhone (Safari):</b> ketuk ikon Bagikan, lalu pilih <b>Tambah ke Layar Utama</b>.</li></ol>');
+}
+
+// ===== Edit profil + foto =====
+function avaHtml(cls) { const img = safeUrl(me.avatar_url); return '<div class="ava ' + (cls || "") + '" id="sAva">' + (img ? '<img src="' + esc(img) + '" alt="Foto profil">' : esc((me.full_name || "?").charAt(0).toUpperCase())) + '</div>'; }
+function openEdit() {
+  openSheet("Edit profil", '<div class="avedit">' + avaHtml("sm") + '<div><label class="btn ghost" for="avfile" style="min-height:40px;cursor:pointer">' + ic("camera") + ' Ganti foto</label><input id="avfile" type="file" accept="image/jpeg,image/png,image/webp" hidden><div class="mlabel" style="margin-top:6px">JPG, PNG, atau WebP, maks. 1 MB</div></div></div><div class="msg2" id="avm" role="status"></div>' +
+    '<form id="ef" novalidate><div class="fld"><label for="en">Nama lengkap</label><input id="en" maxlength="80" autocomplete="name"></div><div class="fld"><label for="ep">Nomor telepon</label><input id="ep" type="tel" inputmode="tel" autocomplete="tel" placeholder="08123456789"></div><div class="fld"><label for="ee">Email</label><input id="ee" disabled></div><button class="btn block" type="submit" id="eb">Simpan perubahan</button><div class="msg2" id="em2" role="status"></div></form>', () => {
+      $("en").value = me.full_name; $("ep").value = me.phone || ""; $("ee").value = user.email;
+      $("avfile").addEventListener("change", async (ev) => {
+        const f = ev.target.files[0], m = $("avm"); if (!f) return;
+        const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[f.type];
+        if (!ext) return msg(m, "Format harus JPG, PNG, atau WebP.", false);
+        if (f.size > 1048576) return msg(m, "Ukuran maksimal 1 MB.", false);
+        msg(m, "Mengunggah...", true);
+        const path = uid + "/avatar-" + Date.now() + "." + ext;
+        const up = await db.storage.from("avatars").upload(path, f, { contentType: f.type });
+        if (up.error) { msg(m, "Gagal mengunggah. Coba lagi.", false); return toast("Foto gagal diunggah", "err"); }
+        const url = db.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+        const r = await db.from("profiles").update({ avatar_url: url }).eq("id", uid);
+        if (r.error) { msg(m, "Gagal menyimpan foto.", false); return toast("Foto gagal disimpan", "err"); }
+        const old = me.avatar_url; me.avatar_url = url; drawHero(); $("sAva").outerHTML = avaHtml("sm");
+        if (old) { const i = old.indexOf("/avatars/"); if (i > -1) db.storage.from("avatars").remove([decodeURIComponent(old.slice(i + 9))]); }
+        msg(m, "", true); toast("Foto profil diperbarui", "ok");
+      });
+      $("ef").addEventListener("submit", async (ev) => {
+        ev.preventDefault(); const m = $("em2"), name = $("en").value.trim(), ph = $("ep").value.trim(), b = $("eb");
+        if (name.length < 2) return msg(m, "Nama minimal 2 karakter.", false);
+        if (ph && !PH.test(ph)) return msg(m, "Telepon hanya angka (8-16 digit), boleh diawali +.", false);
+        busy(b, true);
+        const r = await db.from("profiles").update({ full_name: name, phone: ph || null }).eq("id", uid);
+        busy(b, false);
+        if (r.error) { msg(m, "Gagal menyimpan. Coba lagi.", false); return toast("Perubahan gagal disimpan", "err"); }
+        me.full_name = name; me.phone = ph || null; drawHero(); toast("Profil diperbarui", "ok"); closeSheet();
+      });
+    });
+}
+
+// ===== Alamat pengiriman =====
+function openAddr() {
+  openSheet("Alamat pengiriman", '<div id="adl"><p class="mlabel">Memuat...</p></div><details class="adnew"><summary class="btn ghost">+ Tambah alamat</summary>' +
+    '<form id="adf" novalidate><div class="two2"><div class="fld"><label>Nama penerima</label><input name="recipient" autocomplete="name"></div><div class="fld"><label>Telepon</label><input name="phone" type="tel" inputmode="tel"></div></div>' +
+    '<div class="fld"><label>Alamat lengkap</label><input name="street" autocomplete="street-address" placeholder="Jalan, nomor, RT/RW"></div><div class="two2"><div class="fld"><label>Kota/Kabupaten</label><input name="city"></div><div class="fld"><label>Provinsi</label><input name="province"></div></div>' +
+    '<div class="fld"><label>Kode pos</label><input name="postal_code" inputmode="numeric" maxlength="5"></div><label class="chk2"><input type="checkbox" name="is_default"> Jadikan alamat utama</label>' +
+    '<button class="btn block" type="submit" id="adb">Simpan alamat</button><div class="msg2" id="adm" role="status"></div></form></details>', () => {
+      loadAddr();
+      $("adl").addEventListener("click", async (ev) => {
+        const b = ev.target.closest("button[data-a]"); if (!b) return;
+        if (b.dataset.a === "del") { if (!(await askConfirm({ title: "Hapus alamat ini?", text: "Alamat yang dihapus tidak bisa dikembalikan.", ok: "Hapus", danger: true }))) return; await db.from("addresses").delete().eq("id", b.dataset.id); toast("Alamat dihapus", "ok"); }
+        else { busy(b, true); await db.from("addresses").update({ is_default: false }).eq("user_id", uid); await db.from("addresses").update({ is_default: true }).eq("id", b.dataset.id); toast("Alamat utama diperbarui", "ok"); }
+        loadAddr();
+      });
+      $("adf").addEventListener("submit", async (ev) => {
+        ev.preventDefault(); const f = ev.target, m = $("adm"), v = (n) => f.elements[n].value.trim(), b = $("adb");
+        const row = { user_id: uid, recipient: v("recipient"), phone: v("phone"), street: v("street"), city: v("city"), province: v("province"), postal_code: v("postal_code") };
+        if (Object.values(row).some((x) => !x)) return msg(m, "Lengkapi semua kolom.", false);
+        if (!PH.test(row.phone)) return msg(m, "Telepon penerima tidak valid.", false);
+        if (!/^[0-9]{5}$/.test(row.postal_code)) return msg(m, "Kode pos harus 5 angka.", false);
+        busy(b, true);
+        const { count } = await db.from("addresses").select("id", { count: "exact", head: true });
+        row.is_default = f.elements.is_default.checked || !count;
+        if (row.is_default) await db.from("addresses").update({ is_default: false }).eq("user_id", uid);
+        const r = await db.from("addresses").insert(row); busy(b, false);
+        if (r.error) { msg(m, "Gagal menyimpan alamat.", false); return toast("Alamat gagal disimpan", "err"); }
+        f.reset(); msg(m, "", true); toast("Alamat tersimpan", "ok"); loadAddr();
+      });
+    });
+}
 async function loadAddr() {
   const { data, error } = await db.from("addresses").select("*").order("is_default", { ascending: false });
-  const box = $("addr-list");
-  if (error) { box.innerHTML = '<p class="mt">Alamat belum bisa dimuat.</p>'; return; }
-  box.innerHTML = data.length ? data.map((a) => '<div class="ad">' + (a.is_default ? '<span class="def">ALAMAT UTAMA</span>' : '') +
-    '<b>' + esc(a.recipient) + '</b><span class="mt">' + esc(a.phone) + '</span><span>' + esc(a.street) + ', ' + esc(a.city) + ', ' + esc(a.province) + ' ' + esc(a.postal_code) + '</span>' +
-    '<div class="r2">' + (a.is_default ? '' : '<button data-act="def" data-id="' + a.id + '">Jadikan utama</button>') + '<button data-act="del" data-id="' + a.id + '">Hapus</button></div></div>').join("")
-    : '<p class="mt">Belum ada alamat. Tambahkan alamat untuk mempercepat checkout.</p>';
+  const box = $("adl"); if (!box) return;
+  if (error) { box.innerHTML = '<p class="mlabel">Alamat belum bisa dimuat.</p>'; return; }
+  addrN = data.length; drawMenu();
+  box.innerHTML = data.length ? data.map((a) => '<div class="ad2">' + (a.is_default ? '<span class="defb">ALAMAT UTAMA</span>' : '') + '<b>' + esc(a.recipient) + '</b><span class="mlabel">' + esc(a.phone) + '</span><span>' + esc(a.street) + ', ' + esc(a.city) + ', ' + esc(a.province) + ' ' + esc(a.postal_code) + '</span><div class="r2">' + (a.is_default ? '' : '<button data-a="def" data-id="' + a.id + '">Jadikan utama</button>') + '<button class="del" data-a="del" data-id="' + a.id + '">Hapus</button></div></div>').join("") : '<p class="mlabel" style="margin-bottom:10px">Belum ada alamat. Tambahkan alamat untuk mempercepat checkout.</p>';
 }
-$("addr-list").addEventListener("click", async (e) => {
-  const b = e.target.closest("button[data-act]"); if (!b) return;
-  if (b.dataset.act === "del") { if (!confirm("Hapus alamat ini?")) return; await db.from("addresses").delete().eq("id", b.dataset.id); }
-  else { await db.from("addresses").update({ is_default: false }).eq("user_id", uid); await db.from("addresses").update({ is_default: true }).eq("id", b.dataset.id); }
-  loadAddr();
-});
-$("addr-form").addEventListener("submit", async (e) => {
-  e.preventDefault(); const f = e.target, m = $("addr-msg"), v = (n) => f.elements[n].value.trim();
-  const row = { user_id: uid, recipient: v("recipient"), phone: v("phone"), street: v("street"), city: v("city"), province: v("province"), postal_code: v("postal_code") };
-  if (Object.values(row).some((x) => !x)) return say(m, "Lengkapi semua kolom.", false);
-  if (!PH.test(row.phone)) return say(m, "Telepon penerima tidak valid.", false);
-  if (!/^[0-9]{5}$/.test(row.postal_code)) return say(m, "Kode pos harus 5 angka.", false);
-  const { count } = await db.from("addresses").select("id", { count: "exact", head: true });
-  row.is_default = f.elements.is_default.checked || !count;
-  if (row.is_default) await db.from("addresses").update({ is_default: false }).eq("user_id", uid);
-  const r = await db.from("addresses").insert(row);
-  if (r.error) return say(m, "Gagal menyimpan alamat.", false);
-  f.reset(); say(m, "Alamat tersimpan.", true); loadAddr();
-});
 
-$("pw-form").addEventListener("submit", async (e) => {
-  e.preventDefault(); const f = e.target, m = $("pw-msg"), cur = f.elements.cur.value, nw = f.elements.nw.value, cf = f.elements.cf.value;
-  if (nw.length < 8) return say(m, "Password baru minimal 8 karakter.", false);
-  if (nw !== cf) return say(m, "Konfirmasi password tidak sama.", false);
-  if (nw === cur) return say(m, "Password baru harus berbeda.", false);
-  say(m, "Memproses...", true);
+// ===== Ganti password =====
+document.querySelectorAll("[data-eye]").forEach((b) => { b.innerHTML = ic("eye"); b.addEventListener("click", () => { const i = $(b.dataset.eye), show = i.type === "password"; i.type = show ? "text" : "password"; b.innerHTML = ic(show ? "eyeoff" : "eye"); b.setAttribute("aria-label", show ? "Sembunyikan password" : "Tampilkan password"); }); });
+function strength(p) { if (!p) return 0; let s = 0; if (p.length >= 8) s++; if (p.length >= 12) s++; if (/[a-z]/.test(p) && /[A-Z]/.test(p)) s++; if (/\d/.test(p) && /[^A-Za-z0-9]/.test(p)) s++; return p.length < 8 ? 1 : Math.max(1, s); }
+$("pw1").addEventListener("input", () => {
+  const s = strength($("pw1").value); $("meter").className = "meter" + (s ? " s" + s : "");
+  $("mlabel").textContent = ["Minimal 8 karakter. Gabungkan huruf besar, kecil, angka, dan simbol.", "Kekuatan: Lemah", "Kekuatan: Cukup", "Kekuatan: Kuat", "Kekuatan: Sangat kuat"][s];
+});
+$("pwf").addEventListener("submit", async (e) => {
+  e.preventDefault(); const m = $("pwm"), b = $("pwb"), cur = $("pw0").value, nw = $("pw1").value, cf = $("pw2").value;
+  if (!cur) return msg(m, "Masukkan password lamamu.", false);
+  if (nw.length < 8) return msg(m, "Password baru minimal 8 karakter.", false);
+  if (nw !== cf) return msg(m, "Konfirmasi password tidak sama.", false);
+  if (nw === cur) return msg(m, "Password baru harus berbeda dari yang lama.", false);
+  msg(m, "", true); busy(b, true);
   const s = await db.auth.signInWithPassword({ email: user.email, password: cur });
-  if (s.error) return say(m, "Password saat ini salah.", false);
-  const r = await db.auth.updateUser({ password: nw });
-  if (r.error) return say(m, "Gagal mengganti password. Coba lagi.", false);
-  f.reset(); say(m, "Password berhasil diganti.", true);
+  if (s.error) { busy(b, false); msg(m, "Password lama salah.", false); return toast("Password lama salah", "err"); }
+  const r = await db.auth.updateUser({ password: nw }); busy(b, false);
+  if (r.error) { msg(m, "Gagal mengganti password. Coba lagi.", false); return toast("Password gagal diganti", "err"); }
+  e.target.reset(); $("meter").className = "meter"; $("mlabel").textContent = "Minimal 8 karakter. Gabungkan huruf besar, kecil, angka, dan simbol.";
+  msg(m, "Password berhasil diganti.", true); toast("Password berhasil diganti", "ok");
 });
-
-async function drawAct() {
-  const w = await db.from("wishlists").select("product_id", { count: "exact", head: true });
-  const c = await db.from("cart_items").select("quantity");
-  const n = (c.data || []).reduce((a, r) => a + r.quantity, 0);
-  $("act").innerHTML = '<dt>Akun dibuat</dt><dd>' + tgl(user.created_at) + '</dd><dt>Terakhir masuk</dt><dd>' + tgl(user.last_sign_in_at) +
-    '</dd><dt>Isi keranjang</dt><dd>' + n + ' barang</dd><dt>Wishlist</dt><dd>' + (w.count || 0) + ' produk</dd>';
-}
-
-$("out").addEventListener("click", logout);
-if (window.__installEvt) $("install").hidden = false;
-$("install").addEventListener("click", async () => { const e = window.__installEvt; if (!e) return; e.prompt(); await e.userChoice; window.__installEvt = null; $("install").hidden = true; });
-$("out-all").addEventListener("click", async () => { await db.auth.signOut({ scope: "global" }); location.replace("/pages/login.html"); });
 </script></body></html>
