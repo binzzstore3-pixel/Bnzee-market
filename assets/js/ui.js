@@ -65,7 +65,8 @@ const NAV_HTML = `<nav class="bn" aria-label="Navigasi utama"><a href="/index.ht
 
 async function renderShell() {
   $("app-header").innerHTML = HEADER_HTML;
-  $("app-footer").innerHTML = FOOTER_HTML;
+  // Footer hanya tampil di halaman yang menandai <div id="app-footer" data-show> (saat ini: profil).
+  const ft = $("app-footer"); if (ft) ft.innerHTML = ft.hasAttribute("data-show") ? FOOTER_HTML : "";
   $("app-nav").innerHTML = NAV_HTML;
   ["n", "n2"].forEach((id) => {
     const nb = $(id);
