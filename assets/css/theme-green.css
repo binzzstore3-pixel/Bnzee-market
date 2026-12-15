@@ -112,3 +112,16 @@ nav.bn #n.bdg{background:var(--ac);color:#fff;box-shadow:0 0 0 2px var(--bg)}
 /* ---------- Tombol Detail produk di kartu ---------- */
 .card .det{margin:-4px 12px 12px;min-height:36px;display:flex;align-items:center;justify-content:center;border-radius:12px;font-size:13px;font-weight:600;color:var(--acl);transition:background .15s}
 .card .det:hover{background:color-mix(in srgb,var(--ac) 12%,transparent)}
+
+/* ---------- Perbaikan bentrok: seller.css punya .bar untuk grafik, sama dengan baris header ---------- */
+header .bar{background:transparent;border-radius:0;min-height:0;flex:none}
+.tabs a.on{color:#fff}
+.sech{font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mu);margin:0 4px 10px}
+.pf-page .lst,.pf-page .c2{background:var(--card);border:1px solid var(--ln);box-shadow:none}
+.pf-page .rw:hover{background:var(--sf)}
+.pf-page .rw+.rw{border-top-color:var(--ln)}
+
+/* Menu Admin/Toko di header */
+.ib#adm{gap:6px;padding:0 12px 0 10px;border-color:color-mix(in srgb,var(--ac) 55%,var(--ln));color:var(--acl)}
+@media(max-width:640px){.ib#adm{width:40px;padding:0;justify-content:center}.ib#adm span{display:none}}
+@media(max-width:400px){.logo{font-size:16px}.hact{gap:4px}.ib.ic,.ib#acc,.ib#adm{width:38px}}
