@@ -3,7 +3,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Detail Produk | BNZEE MARKET</title>
 <meta name="description" id="md" content="Detail produk di BNZEE MARKET.">
-<link rel="stylesheet" href="/assets/css/shop.css"><style>.rf{display:grid;gap:10px;max-width:520px;margin:12px 0;padding:14px;border:1px solid var(--ln);border-radius:12px;background:var(--bg)}.rf textarea{padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font:inherit;width:100%}.stp{display:flex;gap:4px}.stp button{font-size:30px;line-height:1;background:none;border:0;color:var(--ln);cursor:pointer;padding:0 2px}.stp button.on{color:#d98a00}.rmsg{min-height:1.3em;font-size:14px;color:#d92d20}</style></head>
+<meta name="theme-color" content="#080D0B">
+<link rel="stylesheet" href="/assets/css/shop.css"><link rel="stylesheet" href="/assets/css/theme-green.css"><style>.rf{display:grid;gap:10px;max-width:520px;margin:12px 0;padding:14px;border:1px solid var(--ln);border-radius:12px;background:var(--bg)}.rf textarea{padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font:inherit;width:100%}.stp{display:flex;gap:4px}.stp button{font-size:30px;line-height:1;background:none;border:0;color:var(--ln);cursor:pointer;padding:0 2px}.stp button.on{color:#d98a00}.rmsg{min-height:1.3em;font-size:14px;color:#d92d20}</style></head>
 <body><div id="app-header"></div>
 <main class="w" id="pd">
  <div class="pgrid"><div><div class="gal sk" id="gal"></div><div class="thumbs" id="thumbs"></div></div><div class="info" id="info"><div class="sk l"></div><div class="sk l s"></div></div></div>
@@ -63,7 +64,7 @@ async function show(p, flash) {
       (p.variants.length ? '<div class="opts" role="group" aria-label="Pilih varian">' + p.variants.map((x) => '<button data-v="' + x.id + '" class="' + (v && v.id === x.id ? "on" : "") + '"' + (x.stock <= 0 ? " disabled" : "") + '>' + esc(x.name) + '</button>').join("") + '</div>' : '') +
       '<div class="mt">' + (stock > 0 && !needV ? 'Stok: ' + stock : needV ? 'Pilih varian untuk melihat stok' : '<b>Stok habis</b>') + '</div>' +
       '<div class="qty"><button id="mn" aria-label="Kurangi">−</button><input id="qty" type="number" min="1" max="' + max + '" value="' + qty + '" aria-label="Jumlah"><button id="pl" aria-label="Tambah">+</button></div>' +
-      '<div class="acts"><button class="btn" id="addc"' + (stock <= 0 && !needV ? " disabled" : "") + '>Tambah ke keranjang</button><button class="btn ghost" id="wlb" aria-pressed="' + wished + '">' + (wished ? "♥ Tersimpan" : "♡ Simpan") + '</button></div>' +
+      '<div class="acts"><button class="btn" id="buy"' + (stock <= 0 && !needV ? " disabled" : "") + '>Beli sekarang</button><button class="btn ghost" id="addc"' + (stock <= 0 && !needV ? " disabled" : "") + '>Tambah ke keranjang</button><button class="btn ghost" id="wlb" aria-pressed="' + wished + '">' + (wished ? "♥ Tersimpan" : "♡ Simpan") + '</button></div>' +
       '<a class="box" href="/pages/catalog.html?store=' + esc(p.store.slug) + '"><strong>' + esc(p.store.name) + ' <span class="vf">✔</span></strong><span class="mt">Toko terverifikasi' + (p.store.city ? ' · ' + esc(p.store.city) : '') + '</span></a>';
   }
   gallery(); draw();
@@ -74,6 +75,12 @@ async function show(p, flash) {
     else if (t.id === "mn") { qty = Math.max(1, qty - 1); draw(); }
     else if (t.id === "pl") { qty += 1; draw(); }
     else if (t.id === "wlb") { const r = await toggleWishlist(p.id); if (!r.needLogin) { wished = r.on; draw(); } }
+    else if (t.id === "buy") {
+      if (p.variants.length && !v) return toast("Pilih varian dulu");
+      t.disabled = true; const r = await addToCart(p.id, v ? v.id : null, qty);
+      if (r.ok) { location.href = "/pages/checkout.html"; return; }
+      t.disabled = false; if (r.error) toast(r.error);
+    }
     else if (t.id === "addc") {
       if (p.variants.length && !v) return toast("Pilih varian dulu");
       t.disabled = true; const r = await addToCart(p.id, v ? v.id : null, qty); t.disabled = false;
