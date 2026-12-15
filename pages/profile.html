@@ -27,6 +27,7 @@
    </details>
   </section></div>
  <div class="col">
+  <div id="rolemenu"></div>
   <div>
    <h2 class="sech">Aktivitas</h2>
    <div class="lst">
@@ -109,6 +110,8 @@ $("af").addEventListener("submit", async (e) => {
   const p = await getProfile();
   if (!p) { location.replace("/pages/login.html"); return; }
   UID = p.id; loadAddr();
+  const dash = p.role === "admin" ? ["/admin/dashboard.html", "Dasbor Admin", "Kelola pengguna, toko, dan pesanan"] : p.role === "seller" ? ["/seller/dashboard.html", "Dasbor Toko", "Kelola produk dan pesanan tokomu"] : null;
+  if (dash) $("rolemenu").innerHTML = '<h2 class="sech">Kelola</h2><div class="lst"><a class="rw" href="' + dash[0] + '"><span class="ico t-green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6l-8-3Z"/><path d="M9 12h6M12 9v6"/></svg></span><span class="rt"><b>' + dash[1] + '</b><small>' + dash[2] + '</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></div>';
   const nm = p.full_name || p.email || "Akun";
   $("me").innerHTML =
     '<div class="ava">' + esc(nm.charAt(0).toUpperCase()) + '</div>' +
