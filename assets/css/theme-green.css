@@ -125,3 +125,26 @@ header .bar{background:transparent;border-radius:0;min-height:0;flex:none}
 .ib#adm{gap:6px;padding:0 12px 0 10px;border-color:color-mix(in srgb,var(--ac) 55%,var(--ln));color:var(--acl)}
 @media(max-width:640px){.ib#adm{width:40px;padding:0;justify-content:center}.ib#adm span{display:none}}
 @media(max-width:400px){.logo{font-size:16px}.hact{gap:4px}.ib.ic,.ib#acc,.ib#adm{width:38px}}
+
+/* ---------- Mode aplikasi: tanpa zoom cubit/ketuk dua kali (browser biasa tetap bisa zoom) ---------- */
+html.is-app,html.is-app body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html.is-app input,html.is-app select,html.is-app textarea{font-size:16px} /* cegah auto-zoom saat mengetik */
+
+/* ---------- Pratinjau foto produk ---------- */
+.gal img{cursor:zoom-in}
+html.lb-open{overflow:hidden}
+#lb{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(4,8,6,.95);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:lbin .18s ease}
+#lb[hidden]{display:none}
+#lb .lb-s{width:100%;height:100%;display:grid;place-items:center;overflow:hidden;padding:64px 12px 52px}
+#lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px;user-select:none;-webkit-user-drag:none;transition:transform .2s ease;cursor:zoom-in}
+#lb.app img{cursor:default}
+#lb.zoom img{transform:scale(2.4);cursor:zoom-out}
+.lb-x,.lb-n{position:absolute;z-index:2;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;transition:background .15s}
+.lb-x:hover,.lb-n:hover{background:rgba(22,138,82,.55)}
+.lb-x{top:calc(12px + env(safe-area-inset-top,0px));right:12px;font-size:18px}
+.lb-n{top:50%;transform:translateY(-50%);font-size:30px;line-height:1;padding-bottom:4px}
+.lb-p{left:10px}.lb-nx{right:10px}
+.lb-c{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));text-align:center;color:#A0AAA3;font-size:13px}
+#lb[data-single] .lb-n,#lb[data-single] .lb-c{display:none}
+@keyframes lbin{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){#lb{animation:none}#lb img{transition:none}}
