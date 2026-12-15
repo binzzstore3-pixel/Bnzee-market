@@ -175,3 +175,14 @@ html:not(.allow-select) img{-webkit-user-drag:none;user-drag:none}
 a, button, [role="button"] {
   outline: none;
 }
+a, img, button {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+input, textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
