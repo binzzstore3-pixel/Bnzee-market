@@ -148,3 +148,9 @@ html.lb-open{overflow:hidden}
 #lb[data-single] .lb-n,#lb[data-single] .lb-c{display:none}
 @keyframes lbin{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){#lb{animation:none}#lb img{transition:none}}
+
+/* ---------- Kartu produk: seluruh kartu bisa diketuk; tombol Beli sekarang ---------- */
+.card[data-href]{cursor:pointer}
+.card button.add.buy{background:var(--ac);border-color:var(--ac);color:#fff}
+.card button.add.buy:hover{background:var(--hv);border-color:var(--hv)}
+.card button.add.buy:disabled{opacity:.6}
