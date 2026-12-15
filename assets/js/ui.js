@@ -24,19 +24,26 @@ function productCard(p) {
   const rate = p.rating_count > 0 ? `<span class="st">★ ${Number(p.rating_avg).toFixed(1)}</span>${sold}` : (p.sold_count > 0 ? `${p.sold_count} terjual` : "Produk baru");
   const btn = p.stock <= 0 ? '<button class="add" disabled>Stok habis</button>'
     : (p.variants && p.variants.length) ? `<a class="add" href="${href}">Pilih varian</a>`
-    : `<button class="add" data-id="${p.id}">Tambah ke keranjang</button>`;
-  const det = (p.variants && p.variants.length && p.stock > 0) ? "" : `<a class="det" href="${href}">Detail produk</a>`;
-  return `<article class="card"><a class="img" href="${href}" aria-label="${esc(p.name)}">${img ? `<img loading="lazy" src="${esc(img)}" alt="${esc(p.name)}">` : `<span class="ph">${esc(p.name.charAt(0))}</span>`}${off ? `<span class="tag">-${off}%</span>` : ""}</a>
+    : `<button class="add buy" data-id="${p.id}" data-buy="1">Beli sekarang</button>`;
+  return `<article class="card" data-href="${href}"><a class="img" href="${href}" aria-label="${esc(p.name)}">${img ? `<img loading="lazy" src="${esc(img)}" alt="${esc(p.name)}">` : `<span class="ph">${esc(p.name.charAt(0))}</span>`}${off ? `<span class="tag">-${off}%</span>` : ""}</a>
 <button class="wl" data-id="${p.id}" aria-label="Simpan ke wishlist" aria-pressed="false">♥</button>
-<div class="bd"><div class="nm"><a href="${href}">${esc(p.name)}</a></div><div class="pr">${rp(eff)}</div>${off ? `<div class="old">${rp(old)}</div>` : ""}<div class="mt">${rate}</div><div class="mt vs">✔ ${esc(p.store ? p.store.name : "")}</div></div>${btn}${det}</article>`;
+<div class="bd"><div class="nm"><a href="${href}">${esc(p.name)}</a></div><div class="pr">${rp(eff)}</div>${off ? `<div class="old">${rp(old)}</div>` : ""}<div class="mt">${rate}</div><div class="mt vs">✔ ${esc(p.store ? p.store.name : "")}</div></div>${btn}</article>`;
 }
 
 function bindCardActions() {
   document.addEventListener("click", async (e) => {
     const a = e.target.closest("button.add[data-id]");
-    if (a) { a.disabled = true; const r = await addToCart(a.dataset.id); a.disabled = false; if (r.ok) toast("Ditambahkan ke keranjang"); else if (r.error) toast(r.error); return; }
+    if (a) {
+      a.disabled = true; const r = await addToCart(a.dataset.id); a.disabled = false;
+      if (r.ok) { if (a.dataset.buy) location.href = "/pages/checkout.html"; else toast("Ditambahkan ke keranjang"); }
+      else if (r.error) toast(r.error);
+      return;
+    }
     const w = e.target.closest(".wl");
-    if (w) { const r = await toggleWishlist(w.dataset.id); if (r.needLogin) return; w.classList.toggle("on", r.on); w.setAttribute("aria-pressed", r.on); toast(r.on ? "Disimpan ke wishlist" : "Dihapus dari wishlist"); }
+    if (w) { const r = await toggleWishlist(w.dataset.id); if (r.needLogin) return; w.classList.toggle("on", r.on); w.setAttribute("aria-pressed", r.on); toast(r.on ? "Disimpan ke wishlist" : "Dihapus dari wishlist"); return; }
+    // Ketuk bagian mana pun di kartu (selain tombol dan tautan) membuka detail produk
+    const c = e.target.closest("article.card[data-href]");
+    if (c && !e.target.closest("a,button,input,select,textarea")) location.href = c.dataset.href;
   });
 }
 
