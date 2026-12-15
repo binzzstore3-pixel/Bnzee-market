@@ -44,6 +44,7 @@ const IC = {
   bell: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
   cart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.7a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>',
   theme: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg>',
+  dash: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6l-8-3Z"/><path d="M9 12h6M12 9v6"/></svg>',
   user: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg>'
 };
 const HEADER_HTML = `<header><div class="w">
@@ -121,9 +122,10 @@ async function renderShell() {
     if (m.contact_address) out.push("Alamat: " + esc(m.contact_address));
     el.innerHTML = out.length ? "<br><br>" + out.join("<br>") : "";
   });
-  if (await getUserId()) {
+  const uid = await getUserId();
+  if (uid) {
     $("acct").textContent = "Akun"; $("acc").href = "/pages/profile.html"; $("pf").href = "/pages/profile.html"; $("pf").classList.toggle("on", location.pathname === "/pages/profile.html");
-    refreshCartCount(); initBell();
+    refreshCartCount(); initBell(); initRoleMenu(uid);
   }
 }
 
@@ -156,3 +158,19 @@ async function initBell() {
     const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/assets/css/theme-green.css"; document.head.appendChild(l);
   }
 })();
+
+// Menu Admin / Toko: tampil di header hanya untuk akun berperan admin atau seller.
+// Tujuan sama dengan HOME_BY_ROLE di auth.js. Keamanan sebenarnya tetap dijaga RLS database.
+async function initRoleMenu(uid) {
+  try {
+    const { data } = await db.from("profiles").select("role").eq("id", uid).single();
+    const role = data && data.role;
+    if (role !== "admin" && role !== "seller") return;
+    const a = document.createElement("a"), acc = $("acc"); if (!acc || $("adm")) return;
+    const label = role === "admin" ? "Admin" : "Toko";
+    a.className = "ib"; a.id = "adm"; a.href = role === "admin" ? "/admin/dashboard.html" : "/seller/dashboard.html";
+    a.title = "Dasbor " + label; a.setAttribute("aria-label", "Dasbor " + label);
+    a.innerHTML = IC.dash + "<span>" + label + "</span>";
+    acc.parentNode.insertBefore(a, acc);
+  } catch (e) {}
+}
