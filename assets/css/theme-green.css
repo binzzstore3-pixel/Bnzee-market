@@ -168,3 +168,10 @@ html:not(.allow-select) body{-webkit-user-select:none;user-select:none;-webkit-t
 html:not(.allow-select) input,html:not(.allow-select) textarea,html:not(.allow-select) select,
 html:not(.allow-select) [contenteditable],html:not(.allow-select) .code,html:not(.allow-select) .sel{-webkit-user-select:text;user-select:text}
 html:not(.allow-select) img{-webkit-user-drag:none;user-drag:none}
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a, button, [role="button"] {
+  outline: none;
+}
