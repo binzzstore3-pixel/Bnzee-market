@@ -6,7 +6,7 @@ const safeUrl = (u) => (/^https:\/\//.test(u || "") ? u : "");
 const likeEsc = (s) => s.replace(/[\\%_]/g, "\\$&");
 let _tt, _cats = [];
 function toast(t, kind) { const e = $("toast"); if (!e) return; e.textContent = t; e.className = (kind ? kind + " " : "") + "on"; clearTimeout(_tt); _tt = setTimeout(() => e.classList.remove("on"), 2600); }
-function setTheme(t) { document.documentElement.setAttribute("data-theme", t); try { localStorage.setItem("bm_theme", t); } catch (e) {} }
+function setTheme(t) { document.documentElement.setAttribute("data-theme", t); try { localStorage.setItem("bm_theme", t); } catch (e) {} syncThemeColor(); }
 try { const t = localStorage.getItem("bm_theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
 
 const skeletonCards = (n = 5) => Array.from({ length: n }, () => '<div class="card"><div class="img sk"></div><div class="bd"><div class="sk l"></div><div class="sk l s"></div></div></div>').join("");
@@ -174,3 +174,89 @@ async function initRoleMenu(uid) {
     acc.parentNode.insertBefore(a, acc);
   } catch (e) {}
 }
+
+// ===== Mode aplikasi: zoom dimatikan hanya saat dibuka sebagai aplikasi (PWA terpasang / WebView / TWA). Di browser biasa zoom tetap bisa. =====
+(function () {
+  let app = false;
+  try {
+    app = matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || matchMedia("(display-mode: minimal-ui)").matches ||
+      navigator.standalone === true || /\bwv\b/.test(navigator.userAgent) || (document.referrer || "").indexOf("android-app://") === 0;
+  } catch (e) {}
+  if (!app) return;
+  document.documentElement.classList.add("is-app");
+  const m = document.querySelector('meta[name="viewport"]');
+  if (m) m.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover");
+})();
+
+// ===== Warna status bar mengikuti tema aktif (menggantikan theme-color biru lama di semua halaman) =====
+function syncThemeColor() {
+  try {
+    const c = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+    if (!c) return;
+    let m = document.querySelector('meta[name="theme-color"]');
+    if (!m) { m = document.createElement("meta"); m.name = "theme-color"; document.head.appendChild(m); }
+    m.setAttribute("content", c);
+  } catch (e) {}
+}
+window.addEventListener("load", syncThemeColor);
+try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", syncThemeColor); } catch (e) {}
+
+// ===== Pratinjau foto produk layar penuh (ketuk foto di halaman detail) =====
+(function () {
+  let box, img, cnt, list = [], idx = 0, last = null, sx = 0;
+  const APP = () => document.documentElement.classList.contains("is-app");
+  function build() {
+    box = document.createElement("div"); box.id = "lb"; box.hidden = true;
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Foto produk");
+    box.innerHTML = '<button type="button" class="lb-x" aria-label="Tutup">✕</button><button type="button" class="lb-n lb-p" aria-label="Foto sebelumnya">‹</button><div class="lb-s"><img alt=""></div><button type="button" class="lb-n lb-nx" aria-label="Foto berikutnya">›</button><div class="lb-c" aria-live="polite"></div>';
+    document.body.appendChild(box);
+    img = box.querySelector("img"); cnt = box.querySelector(".lb-c");
+    box.querySelector(".lb-x").onclick = close;
+    box.querySelector(".lb-p").onclick = () => show(idx - 1);
+    box.querySelector(".lb-nx").onclick = () => show(idx + 1);
+    box.querySelector(".lb-s").addEventListener("click", (e) => { if (e.target !== img) close(); });
+    img.addEventListener("click", (e) => {
+      if (APP()) return; // di aplikasi tidak ada zoom
+      const r = img.getBoundingClientRect();
+      img.style.transformOrigin = ((e.clientX - r.left) / r.width * 100) + "% " + ((e.clientY - r.top) / r.height * 100) + "%";
+      box.classList.toggle("zoom");
+    });
+    img.addEventListener("mousemove", (e) => {
+      if (!box.classList.contains("zoom")) return;
+      const r = img.getBoundingClientRect();
+      img.style.transformOrigin = Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)) + "% " + Math.max(0, Math.min(100, (e.clientY - r.top) / r.height * 100)) + "%";
+    });
+    box.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].clientX - sx;
+      if (Math.abs(dx) > 60 && list.length > 1 && !box.classList.contains("zoom")) show(idx + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+    document.addEventListener("keydown", (e) => {
+      if (box.hidden) return;
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowLeft") show(idx - 1);
+      else if (e.key === "ArrowRight") show(idx + 1);
+    });
+  }
+  function show(i) {
+    idx = (i + list.length) % list.length;
+    box.classList.remove("zoom"); img.style.transformOrigin = "";
+    img.src = list[idx]; cnt.textContent = (idx + 1) + " / " + list.length;
+  }
+  function open(el) {
+    if (!box) build();
+    const t = Array.from(document.querySelectorAll(".thumbs img")).map((x) => safeUrl(x.currentSrc || x.src)).filter(Boolean);
+    list = t.length ? Array.from(new Set(t)) : [safeUrl(el.currentSrc || el.src)].filter(Boolean);
+    if (!list.length) return;
+    const k = list.indexOf(safeUrl(el.currentSrc || el.src));
+    box.toggleAttribute("data-single", list.length < 2);
+    box.classList.toggle("app", APP());
+    last = document.activeElement; box.hidden = false; document.documentElement.classList.add("lb-open");
+    show(k > -1 ? k : 0); box.querySelector(".lb-x").focus();
+  }
+  function close() { box.hidden = true; document.documentElement.classList.remove("lb-open"); if (last && last.focus) last.focus(); }
+  document.addEventListener("click", (e) => {
+    const im = e.target.closest && e.target.closest(".gal img");
+    if (im) { e.preventDefault(); open(im); }
+  });
+})();
