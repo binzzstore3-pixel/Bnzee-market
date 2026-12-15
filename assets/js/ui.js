@@ -268,3 +268,12 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", sync
     if (im) { e.preventDefault(); open(im); }
   });
 })();
+
+// ===== Tanpa pilih/salin teks di halaman pembeli (mencegah bilah Salin/Terjemahkan dan panel Google). Halaman penjual dan admin tetap bisa disalin (resi, alamat). =====
+(function () {
+  if (/^\/(seller|admin)\//.test(location.pathname)) { document.documentElement.classList.add("allow-select"); return; }
+  document.addEventListener("contextmenu", (e) => {
+    const t = e.target;
+    if (t && t.closest && t.closest("img") && !t.closest("input,textarea")) e.preventDefault(); // menu tekan-lama pada gambar (simpan/cari gambar)
+  });
+})();
