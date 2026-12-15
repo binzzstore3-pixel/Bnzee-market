@@ -154,3 +154,11 @@ html.lb-open{overflow:hidden}
 .card button.add.buy{background:var(--ac);border-color:var(--ac);color:#fff}
 .card button.add.buy:hover{background:var(--hv);border-color:var(--hv)}
 .card button.add.buy:disabled{opacity:.6}
+
+/* ---------- Halaman detail: Beli sekarang jadi tombol utama selebar layar, lainnya di bawahnya ---------- */
+.info .acts{display:flex;flex-wrap:wrap;gap:8px}
+.info .acts #buy{flex:1 1 100%}
+.info .acts #addc{flex:1 1 auto}
+.info .acts .btn.ghost{background:transparent;border:1px solid var(--ln);color:var(--tx)}
+.info .acts .btn.ghost:hover{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent)}
+.info .acts .btn:disabled{opacity:.5;cursor:not-allowed}
