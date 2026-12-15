@@ -277,3 +277,6 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", sync
     if (t && t.closest && t.closest("img") && !t.closest("input,textarea")) e.preventDefault(); // menu tekan-lama pada gambar (simpan/cari gambar)
   });
 })();
+document.addEventListener('contextmenu', function (e) {
+  if (!e.target.closest('input, textarea')) e.preventDefault();
+});
